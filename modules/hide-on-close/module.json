@@ -1,0 +1,18 @@
+{
+  "id": "hide-on-close",
+  "wave": 1,
+  "name": { "zh-CN": "关闭即隐藏", "zh-TW": "關閉即隱藏", "en": "Hide on close" },
+  "summary": {
+    "zh-CN": "点窗口关闭按钮时把 Antigravity 隐藏到后台而不是退出，后台会话继续运行；Cmd/Ctrl+Q、Alt+F4、刷新照常生效。",
+    "zh-TW": "點視窗關閉按鈕時把 Antigravity 隱藏到背景而不是結束，背景對話繼續執行；Cmd/Ctrl+Q、Alt+F4、重新整理照常生效。",
+    "en": "Closing the window hides Antigravity instead of quitting so background chats keep running. Cmd/Ctrl+Q, Alt+F4 and reload still work."
+  },
+  "source": [
+    { "repo": "https://github.com/0DNANCY/agy-claude-style", "license": "MIT", "files": ["features/hide-on-close.js", "cdp.js#hideAntigravityWindow"] }
+  ],
+  "surfaces": { "page": "page.js", "api": "api.mjs" },
+  "conflictsWith": ["agy-claude-style"],
+  "powertoolsKeys": ["hideOnClose"],
+  "platforms": ["darwin", "win32"],
+  "options": {}
+}

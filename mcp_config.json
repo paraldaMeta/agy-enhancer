@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "ptmod-plus": {
+      "command": "node",
+      "args": ["./scripts/mcp.mjs"],
+      "env": {
+        "NODE_USE_ENV_PROXY": "0"
+      }
+    }
+  }
+}

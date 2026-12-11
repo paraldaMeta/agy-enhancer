@@ -1,0 +1,13 @@
+{
+  "name": "agy-powertools-mods-plus",
+  "displayName": "Powertools Plus",
+  "version": "0.1.0",
+  "author": "oscar",
+  "license": "MIT",
+  "description": "Companion pack for Agy Powertools: auto-compact, scroll memory, rewind, guardrails, request logs, session audit, project icons, prompt library, model manager, IM remote control and more. Adds only features Powertools lacks and never touches Powertools files.",
+  "keywords": ["antigravity", "agy-powertools", "companion-plugin"],
+  "suggestedPrompts": [
+    "Open Powertools Plus and show which modules are enabled",
+    "Run the Powertools Plus conflict doctor"
+  ]
+}

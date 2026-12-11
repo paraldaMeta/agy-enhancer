@@ -1,0 +1,18 @@
+{
+  "name": "agy-powertools-mods-plus",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "test": "node --test --test-timeout=20000 \"tests/**/*.test.mjs\" \"modules/**/*.test.mjs\"",
+    "install:local": "node scripts/install.mjs",
+    "uninstall:local": "node scripts/uninstall.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "^26.1.0"
+  }
+}
