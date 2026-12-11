@@ -1,0 +1,57 @@
+{
+  "id": "sidebar-tree",
+  "wave": 2,
+  "name": { "zh-CN": "侧栏层级与项目置顶", "zh-TW": "側欄層級與專案置頂", "en": "Sidebar tree & project pins" },
+  "summary": {
+    "zh-CN": "把项目下的对话缩进并画出层级引导线，区分「文件夹」和「对话」；可把常用项目置顶到项目列表最前。只加标记和位移，不移动或隐藏任何原生或 Powertools 节点。",
+    "zh-TW": "將專案下的對話縮排並畫出層級引導線，區分「資料夾」與「對話」；可把常用專案置頂到專案清單最前。只加標記與位移，不移動或隱藏任何原生或 Powertools 節點。",
+    "en": "Indents chats under their project with a tree guide line so folders and chats are easy to tell apart, and lets you pin projects to the top of the list. Only adds markers and visual offsets; never moves or hides native or Powertools nodes."
+  },
+  "source": [
+    {
+      "repo": "https://github.com/heekkll/AgyThemeOverview",
+      "license": "MIT",
+      "files": [
+        "sidebar.js#installProjectPinning",
+        "sidebar.css#data-agy-project-child/data-agy-project-more/pin badge",
+        "preferences.mjs#pinnedProjects"
+      ]
+    }
+  ],
+  "surfaces": { "page": "page.js", "api": "api.mjs" },
+  "conflictsWith": ["agy-theme-pure"],
+  "options": {
+    "hierarchy": {
+      "type": "boolean",
+      "default": true,
+      "label": { "zh-CN": "缩进项目下的对话并显示引导线", "zh-TW": "縮排專案下的對話並顯示引導線", "en": "Indent chats under projects with a guide line" }
+    },
+    "indentPx": {
+      "type": "number",
+      "default": 22,
+      "min": 0,
+      "max": 48,
+      "label": { "zh-CN": "缩进宽度 (px)", "zh-TW": "縮排寬度 (px)", "en": "Indent width (px)" }
+    },
+    "pinning": {
+      "type": "boolean",
+      "default": true,
+      "label": { "zh-CN": "启用项目置顶", "zh-TW": "啟用專案置頂", "en": "Enable project pinning" }
+    },
+    "reorder": {
+      "type": "boolean",
+      "default": true,
+      "label": { "zh-CN": "把已置顶项目排到列表最前（关闭则只显示图钉）", "zh-TW": "把已置頂專案排到清單最前（關閉則只顯示圖釘）", "en": "Move pinned projects to the top (off: badge only)" }
+    },
+    "pinButton": {
+      "type": "boolean",
+      "default": true,
+      "label": { "zh-CN": "项目悬停时显示图钉按钮", "zh-TW": "專案懸停時顯示圖釘按鈕", "en": "Show a pin button when hovering a project" }
+    },
+    "menuItem": {
+      "type": "boolean",
+      "default": true,
+      "label": { "zh-CN": "在项目「⋯」菜单里加入置顶", "zh-TW": "在專案「⋯」選單中加入置頂", "en": "Add Pin to the project ⋯ menu" }
+    }
+  }
+}

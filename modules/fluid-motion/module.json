@@ -1,0 +1,21 @@
+{
+  "id": "fluid-motion",
+  "wave": 3,
+  "name": { "zh-CN": "流体交互", "zh-TW": "流體互動", "en": "Fluid motion" },
+  "summary": {
+    "zh-CN": "Apple 风格的弹簧物理交互：按钮按压回弹、浮层从锚点弹出、滚动深度阴影。只做动效，不改主题、配色和字体；系统开启「减少动态效果」时完全不生效。",
+    "zh-TW": "Apple 風格的彈簧物理互動：按鈕按壓回彈、浮層從錨點彈出、捲動深度陰影。只做動效，不改主題、配色和字型；系統開啟「減少動態效果」時完全不生效。",
+    "en": "Apple-style spring physics: press-and-rebound on buttons, popovers that grow from their anchor, and scroll-depth shadows. Motion only — no theme, colour or font changes. Does nothing when the system asks for reduced motion."
+  },
+  "source": [
+    { "repo": "https://github.com/0DNANCY/agy-claude-style", "license": "MIT", "files": ["features/apple-fluid.js"] }
+  ],
+  "surfaces": { "page": "page.js" },
+  "conflictsWith": ["agy-claude-style", "agy-beautify"],
+  "options": {
+    "press": { "type": "boolean", "default": true, "label": { "zh-CN": "按钮按压回弹", "zh-TW": "按鈕按壓回彈", "en": "Press-and-rebound on buttons" } },
+    "popover": { "type": "boolean", "default": true, "label": { "zh-CN": "浮层弹出动画", "zh-TW": "浮層彈出動畫", "en": "Popover open animation" } },
+    "scrollShadow": { "type": "boolean", "default": true, "label": { "zh-CN": "滚动深度阴影", "zh-TW": "捲動深度陰影", "en": "Scroll-depth shadows" } },
+    "intensity": { "type": "number", "default": 1, "min": 0.25, "max": 2, "step": 0.25, "label": { "zh-CN": "动效强度", "zh-TW": "動效強度", "en": "Intensity" } }
+  }
+}

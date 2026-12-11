@@ -1,0 +1,39 @@
+{
+  "id": "offline-library",
+  "wave": 3,
+  "name": { "zh-CN": "离线资料库", "zh-TW": "離線資料庫", "en": "Offline Library" },
+  "summary": {
+    "zh-CN": "汇总所有会话里的产物和生成文件（只读扫描 brain 目录），可搜索、按类型/时间/会话筛选，预览图片、文本/Markdown、PDF，并用系统默认应用打开或在访达/资源管理器中显示。Office 预览请用 Powertools 自带功能。",
+    "zh-TW": "彙整所有對話裡的產物和生成檔案（唯讀掃描 brain 目錄），可搜尋、依類型/時間/對話篩選，預覽圖片、文字/Markdown、PDF，並用系統預設應用程式開啟或在 Finder/檔案總管中顯示。Office 預覽請用 Powertools 內建功能。",
+    "en": "Browse artifacts and generated files from every conversation (read-only scan of the brain folder): search, filter by type/date/conversation, preview images, text/Markdown and PDF, open in the default app or reveal in Finder/Explorer. Office previews stay with Powertools."
+  },
+  "source": [
+    { "repo": "https://github.com/L245T/antigravity-plugin", "license": "0BSD", "files": ["common/library.cjs", "common/library-ui.js"] }
+  ],
+  "surfaces": { "api": "api.mjs", "panel": "panel.js", "mcp": "mcp.mjs" },
+  "options": {
+    "includeReferenced": {
+      "type": "boolean",
+      "default": true,
+      "label": { "zh-CN": "包含会话写入工作区的文件", "zh-TW": "包含對話寫入工作區的檔案", "en": "Include files written to workspaces" }
+    },
+    "workspaceRoots": {
+      "type": "string[]",
+      "default": [],
+      "maxLength": 32,
+      "label": {
+        "zh-CN": "允许索引的工作区根目录（绝对路径，每行一个；转录里引用的外部文件仅限这些目录）",
+        "zh-TW": "允許索引的工作區根目錄（絕對路徑，每行一個；轉錄裡引用的外部檔案僅限這些目錄）",
+        "en": "Workspace roots for referenced files (absolute paths; transcript paths outside the brain must fall under one of these)"
+      }
+    },
+    "maxItems": {
+      "type": "number",
+      "default": 5000,
+      "min": 100,
+      "max": 20000,
+      "step": 100,
+      "label": { "zh-CN": "最多索引条目", "zh-TW": "最多索引條目", "en": "Max indexed items" }
+    }
+  }
+}

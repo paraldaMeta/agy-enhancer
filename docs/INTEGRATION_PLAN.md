@@ -46,7 +46,6 @@
 | 时间旅行撤销：双击 Esc 打开「对话 + 代码 / 仅对话 / 仅代码」面板 | 0DNANCY/agy-claude-style `ui-rewind.js`（MIT） | CDP 页面脚本 | Esc 只在输入框为空时接管 | 1 |
 | 编码护栏：循环熔断、git 影子检查点 | agy-claude-style `hooks/cockpit-hook.mjs`（MIT） | hooks | 无 | 1 |
 | 关闭窗口改为隐藏 | agy-claude-style `hide-on-close.js`（MIT） | CDP 页面脚本 | 无 | 1 |
-| MCP 状态检测修复（Redux 回退） | L245T/antigravity-plugin `native-mcp.js`（0BSD） | CDP 页面脚本，约 60 行 | 无 | 1 |
 | 冲突医生：扫描已装插件、动态库注入、残留节点 | hongyanmo/agy-beautify `conflict_detector.mjs`（MIT） | sidecar 面板 | 只读 | 1（同时作为第 2 节最后一条规则的实现） |
 | 单次请求日志、会话审计（文件 / 命令 / 步骤 / 跳转）、跨会话洞察 | wycocoyu/agy-context-dashboard（MIT） | sidecar 面板 | 无 DOM；与 Powertools 看板互补，不重画圆环 | 2 |
 | `agy` CLI 状态栏 | agy-context-dashboard `cli/statusline.mjs`（MIT） | 独立安装到 CLI 配置 | 无 | 2 |
@@ -71,6 +70,7 @@
 | 修改 `app.asar` / `language_server` 二进制 | desktop-zhcn、Antigravity-Mods | 违反伴生插件红线，客户端一升级就坏 |
 | Gemini 同窗融合、电脑操作（Cua）、外部浏览器 MCP | L245T | 依赖它自己的启动器和守护进程，与 Powertools 的启动方式冲突；如需要，应作为独立工具使用 |
 | Antigravity IDE（VS Code 分支）汉化 | Hans | 不同产品；Hans 也没有许可证 |
+| MCP 状态检测修复 | L245T `native-mcp.js` | 服务的是 L245T 自己的工具链，不是面向用户的功能 |
 | 子代理模型徽章 | ui-toolkit | 与 Powertools 子代理模型标签重复 |
 
 ## 4. 许可证

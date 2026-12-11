@@ -1,0 +1,20 @@
+{
+  "id": "prompt-library",
+  "wave": 2,
+  "name": { "zh-CN": "常用提示词", "zh-TW": "常用提示詞", "en": "Prompt library" },
+  "summary": {
+    "zh-CN": "在输入框旁加一个灯泡按钮，保存、编辑、删除常用提示词，点一下就插入到光标处，不覆盖已写的草稿。也可以通过 MCP 工具列出或新增。",
+    "zh-TW": "在輸入框旁加一個燈泡按鈕，儲存、編輯、刪除常用提示詞，點一下就插入到游標處，不覆蓋已寫的草稿。也可以透過 MCP 工具列出或新增。",
+    "en": "Adds a lightbulb next to the composer to save, edit and delete reusable prompts and insert them at the caret without touching the rest of your draft. MCP tools can list and add prompts too."
+  },
+  "source": [
+    {
+      "repo": "https://github.com/imhanjie/agy-theme-pure",
+      "license": "MIT",
+      "files": ["prompts.js", "prompt-store.mjs", "sidebar.css#.agy-prompts-*"]
+    }
+  ],
+  "surfaces": { "page": "page.js", "api": "api.mjs", "mcp": "mcp.mjs" },
+  "conflictsWith": ["agy-theme-pure"],
+  "options": {}
+}

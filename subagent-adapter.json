@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "dsh",
+  "displayName": "DeepSeek Harness",
+  "runtime": "node",
+  "entry": "adapters/dsh/adapter.mjs",
+  "defaultModel": "deepseek-account::deepseek-flash",
+  "description": {
+    "zh-CN": "把本机 DeepSeek Harness CLI（dsh）接入 Powertools 子智能体：自动发现 deepseek-flash / deepseek-v4-pro 及桌面端已接入的模型（provider::model），无交互运行并流式回传。",
+    "zh-TW": "把本機 DeepSeek Harness CLI（dsh）接入 Powertools 子智能體：自動發現 deepseek-flash / deepseek-v4-pro 及桌面端已接入的模型（provider::model），無互動執行並串流回傳。",
+    "en": "Run the local DeepSeek Harness CLI (dsh) as a Powertools subagent: discovers deepseek-flash / deepseek-v4-pro and desktop-connected models (provider::model), runs non-interactively and streams results."
+  },
+  "capabilities": {
+    "streaming": true,
+    "resume": true,
+    "images": false,
+    "efforts": [],
+    "permissions": ["read-only", "workspace-write", "full-access"]
+  }
+}

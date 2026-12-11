@@ -1,0 +1,36 @@
+{
+  "id": "session-insights",
+  "wave": 2,
+  "name": { "zh-CN": "会话洞察", "zh-TW": "對話洞察", "en": "Session Insights" },
+  "summary": {
+    "zh-CN": "只读分析本地会话记录：逐条请求日志（时间、模型、输入/输出/缓存 token、首字时间、耗时、速度）；会话审计（读写过的文件、执行的命令、步骤筛选，可跳回 Antigravity 中对应步骤）；跨会话洞察（总览指标、按小时/星期的活跃热力图、近 7 天趋势）。不做额度、费用和用量看板，这些交给 Powertools。",
+    "zh-TW": "唯讀分析本機對話記錄：逐筆請求日誌（時間、模型、輸入/輸出/快取 token、首字時間、耗時、速度）；對話稽核（讀寫過的檔案、執行的指令、步驟篩選，可跳回 Antigravity 中對應步驟）；跨對話洞察（總覽指標、依小時/星期的活躍熱力圖、近 7 天趨勢）。不做配額、費用和用量看板，這些交給 Powertools。",
+    "en": "Read-only analysis of local transcripts: a per-request log (time, model, input/output/cached tokens, TTFT, duration, speed); a session audit (files touched, commands run, step filters, jump back to the step in Antigravity); and cross-session insights (KPIs, hour x weekday heatmap, 7-day trends). Quota, cost and usage dashboards stay with Powertools."
+  },
+  "source": [
+    {
+      "repo": "https://github.com/wycocoyu/agy-context-dashboard",
+      "license": "MIT",
+      "files": ["sidecars/panel/request-logs.mjs", "sidecars/panel/rate-quality.mjs", "sidecars/panel/usage.mjs", "sidecars/panel/audit.mjs", "sidecars/panel/insights.mjs", "sidecars/panel/transcript.mjs", "sidecars/panel/app.js", "compat/inline-widget.cjs#navigateConversationById"]
+    }
+  ],
+  "surfaces": { "api": "api.mjs", "panel": "panel.js", "mcp": "mcp.mjs", "page": "page.js" },
+  "conflictsWith": ["antigravity-pulse"],
+  "options": {
+    "recentSessions": {
+      "type": "number",
+      "default": 20,
+      "min": 1,
+      "max": 100,
+      "label": { "zh-CN": "合并请求日志的最近会话数", "zh-TW": "合併請求日誌的最近對話數", "en": "Recent sessions in merged request log" }
+    },
+    "maxScanSessions": {
+      "type": "number",
+      "default": 1000,
+      "min": 50,
+      "max": 5000,
+      "step": 50,
+      "label": { "zh-CN": "洞察最多扫描会话数", "zh-TW": "洞察最多掃描對話數", "en": "Max sessions scanned for insights" }
+    }
+  }
+}

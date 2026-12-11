@@ -17,9 +17,12 @@
 
   const svgNs = 'http://www.w3.org/2000/svg';
 
+  const ownNodes = new WeakSet();
+
   function createEl(tag, props, children) {
     const isSvg = typeof tag === 'string' && tag.startsWith('svg:');
     const node = isSvg ? document.createElementNS(svgNs, tag.slice(4)) : document.createElement(tag);
+    ownNodes.add(node);
     const p = props || {};
     for (const [key, value] of Object.entries(p)) {
       if (value === undefined || value === null || value === false) continue;
@@ -68,7 +71,12 @@
   function makeContext(id, options) {
     const disposers = [];
     const optionListeners = new Set();
+    const timeouts = new Set();
     const track = fn => { disposers.push(fn); return fn; };
+    track(() => {
+      for (const h of timeouts) clearTimeout(h);
+      timeouts.clear();
+    });
     const ctx = {
       id,
       pluginId: PLUGIN_ID,
@@ -94,6 +102,13 @@
       mark(node) {
         node.setAttribute('data-agy-ext-root', PLUGIN_ID);
         node.setAttribute('data-ptmod-plus', id);
+        track(() => {
+          if (ownNodes.has(node)) node.remove();
+          else {
+            node.removeAttribute('data-agy-ext-root');
+            node.removeAttribute('data-ptmod-plus');
+          }
+        });
         return node;
       },
       style(css) {
@@ -109,7 +124,13 @@
       },
       observe(target, fn, opts = { childList: true, subtree: true }) {
         const mo = new MutationObserver(records => {
-          const foreign = records.filter(r => !(r.target instanceof Element && r.target.closest?.('[data-ptmod-plus]')));
+          const isOwn = n => n instanceof Element && !!n.closest?.('[data-ptmod-plus]');
+          const foreign = records.filter(r => {
+            if (isOwn(r.target)) return false;
+            if (r.type !== 'childList') return true;
+            const changed = [...r.addedNodes, ...r.removedNodes];
+            return !changed.length || !changed.every(n => isOwn(n) || (n instanceof Element && n.hasAttribute('data-ptmod-plus')));
+          });
           if (foreign.length) fn(foreign);
         });
         mo.observe(target, opts);
@@ -122,8 +143,11 @@
         return h;
       },
       after(ms, fn) {
-        const h = setTimeout(fn, ms);
-        track(() => clearTimeout(h));
+        const h = setTimeout(() => {
+          timeouts.delete(h);
+          fn();
+        }, ms);
+        timeouts.add(h);
         return h;
       },
       cleanup(fn) {

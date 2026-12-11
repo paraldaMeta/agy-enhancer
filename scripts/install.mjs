@@ -36,5 +36,5 @@ export function install({ root = pluginRoot(), home, enable = true } = {}) {
 const isMain = process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href;
 if (isMain) {
   const { target } = install({ enable: !process.argv.includes('--no-enable') });
-  process.stdout.write(`Installed ${PLUGIN_ID} to ${target}\nRestart Antigravity, then open the "Powertools Plus" side pane and enable modules.\n`);
+  process.stdout.write(`Installed ${PLUGIN_ID} to ${target}\nRestart Antigravity, then open the "Agy Enhancer" side pane and enable modules.\n`);
 }

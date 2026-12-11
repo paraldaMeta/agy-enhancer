@@ -1,0 +1,37 @@
+{
+  "id": "scroll-keeper",
+  "wave": 1,
+  "name": { "zh-CN": "会话阅读位置记忆", "zh-TW": "對話閱讀位置記憶", "en": "Scroll keeper" },
+  "summary": {
+    "zh-CN": "记住每个会话读到的那条消息和它在屏幕上的位置，切走再切回时回到原处；需要时自动加载更早的历史。停在底部的会话照常自动跟随，滚轮、触控、按键或点击会立刻把控制权交还给你。分屏中的两个会话分别记忆。",
+    "zh-TW": "記住每個對話讀到的那則訊息和它在畫面上的位置，切走再切回時回到原處；需要時自動載入更早的歷史。停在底部的對話照常自動跟隨，滾輪、觸控、按鍵或點擊會立刻把控制權交還給你。分割畫面中的兩個對話分別記憶。",
+    "en": "Remembers which message you were reading in each conversation and where it sat on screen, and takes you back there when you switch back, loading older history if needed. Conversations parked at the bottom keep following new output, and any wheel, touch, key or click hands control straight back to you. Split views are tracked per pane."
+  },
+  "source": [
+    { "repo": "https://github.com/ONEGAYI/agy-ui-toolkit", "license": "clean-room", "files": ["README.md#scroll-keeper", "docs/cdp-architecture.md (behaviour and host DOM contract only)"] }
+  ],
+  "surfaces": { "page": "page.js", "api": "api.mjs" },
+  "conflictsWith": ["agy-ui-toolkit"],
+  "powertoolsKeys": ["scrollMemory", "scrollKeeper"],
+  "options": {
+    "autoPaginate": {
+      "type": "boolean",
+      "default": true,
+      "label": { "zh-CN": "目标消息未加载时自动加载更早的历史", "zh-TW": "目標訊息未載入時自動載入更早的歷史", "en": "Load older history when the saved message isn't rendered" }
+    },
+    "maxPageSteps": {
+      "type": "number",
+      "default": 8,
+      "min": 0,
+      "max": 30,
+      "label": { "zh-CN": "单次恢复最多加载历史的次数", "zh-TW": "單次還原最多載入歷史的次數", "en": "Max history loads per restore" }
+    },
+    "restoreWindowMs": {
+      "type": "number",
+      "default": 1500,
+      "min": 300,
+      "max": 10000,
+      "label": { "zh-CN": "恢复保护时长（毫秒）", "zh-TW": "還原保護時長（毫秒）", "en": "Restore window (ms)" }
+    }
+  }
+}

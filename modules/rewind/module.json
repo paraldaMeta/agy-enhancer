@@ -1,0 +1,35 @@
+{
+  "id": "rewind",
+  "wave": 1,
+  "name": { "zh-CN": "时间旅行撤销", "zh-TW": "時間旅行復原", "en": "Rewind" },
+  "summary": {
+    "zh-CN": "在输入框为空时连按两次 Esc（或点原生「撤回到此处」）打开回退面板：回退代码和对话 / 仅回退对话 / 仅回退代码 / 取消，异步显示受影响的文件与行数，并把原提示词（含换行和 @ 引用）放回输入框。",
+    "zh-TW": "在輸入框為空時連按兩次 Esc（或點原生「撤回到此處」）開啟回退面板：還原程式碼與對話 / 僅還原對話 / 僅還原程式碼 / 取消，非同步顯示受影響的檔案與行數，並把原提示詞（含換行和 @ 引用）放回輸入框。",
+    "en": "Press Esc twice with an empty composer (or click the native 'Undo to this point') to open a rewind picker: code + conversation / conversation only / code only / cancel, with an async diff preview. The original prompt, line breaks and @mentions included, goes back into the composer."
+  },
+  "source": [
+    { "repo": "https://github.com/0DNANCY/agy-claude-style", "license": "MIT", "files": ["ui-rewind.js", "style.css#ag-cs-rewind", "i18n-locales.js#rewind*"] }
+  ],
+  "surfaces": { "page": "page.js" },
+  "keys": ["Escape Escape"],
+  "conflictsWith": ["agy-claude-style"],
+  "powertoolsKeys": ["rewindPanel", "doubleEscRewind"],
+  "options": {
+    "doubleEsc": {
+      "type": "boolean",
+      "default": true,
+      "label": { "zh-CN": "连按两次 Esc 打开回退面板", "zh-TW": "連按兩次 Esc 開啟回退面板", "en": "Double Esc opens the rewind picker" }
+    },
+    "undoConfirmMode": {
+      "type": "enum",
+      "values": ["picker", "auto-conversation", "auto-both"],
+      "default": "picker",
+      "label": { "zh-CN": "点击原生「撤回」时", "zh-TW": "點擊原生「撤回」時", "en": "When clicking native Undo" },
+      "labels": {
+        "picker": { "zh-CN": "打开回退面板", "zh-TW": "開啟回退面板", "en": "Open the rewind picker" },
+        "auto-conversation": { "zh-CN": "自动确认（仅对话）", "zh-TW": "自動確認（僅對話）", "en": "Auto-confirm (conversation only)" },
+        "auto-both": { "zh-CN": "自动确认（代码和对话）", "zh-TW": "自動確認（程式碼與對話）", "en": "Auto-confirm (code + conversation)" }
+      }
+    }
+  }
+}

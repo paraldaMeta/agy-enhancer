@@ -1,0 +1,54 @@
+{
+  "id": "auto-compact",
+  "wave": 1,
+  "name": { "zh-CN": "自动压缩", "zh-TW": "自動壓縮", "en": "Auto-compact" },
+  "summary": {
+    "zh-CN": "上下文到阈值时按所选模式处理：弹窗确认、空闲时自动在输入框发送 /compact、Hook 拦截或自动接力新会话；阈值可按模型自适应，支持软预警子代理分流、闲置防缓存过期压缩和压缩后记忆账本回注。",
+    "zh-TW": "上下文到閾值時依所選模式處理：彈窗確認、閒置時自動在輸入框傳送 /compact、Hook 攔截或自動接力新對話；閾值可依模型自適應，支援軟預警子代理分流、閒置防快取過期壓縮和壓縮後記憶帳本回注。",
+    "en": "When context hits the threshold: ask with a toast, type /compact into the composer once the turn is idle, block the next invocation, or hand off to a fresh conversation. Per-model adaptive threshold, soft-warning subagent offloading, idle-TTL compaction and a post-compaction memory ledger."
+  },
+  "source": [
+    {
+      "repo": "https://github.com/FableFatale/antigravity-context-monitor",
+      "license": "MIT",
+      "files": ["hooks/context-guard.mjs", "hooks/handoff.mjs", "sidecars/context-monitor/server.mjs#auto-compact"]
+    },
+    { "repo": "https://github.com/0DNANCY/agy-claude-style", "license": "MIT", "files": ["features/branch-edit.js#composer", "ui-rewind.js#composer"] },
+    { "repo": "https://github.com/hongyanmo/agy-beautify", "license": "MIT", "files": ["sidecars/beautify_hub/injector.mjs#compact"] }
+  ],
+  "surfaces": { "page": "page.js", "api": "api.mjs", "hook": "hook.mjs", "panel": "panel.js" },
+  "hookEvents": ["PreInvocation", "Stop"],
+  "conflictsWith": ["context-monitor", "agy-beautify", "antigravity-pulse"],
+  "powertoolsKeys": ["autoCompact", "autoCompactThreshold"],
+  "options": {
+    "mode": {
+      "type": "enum",
+      "values": ["toast_confirm", "ui_send", "hook_block", "auto_handoff"],
+      "default": "toast_confirm",
+      "label": { "zh-CN": "到阈值时", "zh-TW": "到閾值時", "en": "At threshold" },
+      "labels": {
+        "toast_confirm": { "zh-CN": "弹窗询问后发送 /compact", "zh-TW": "彈窗詢問後傳送 /compact", "en": "Ask with a toast, then send /compact" },
+        "ui_send": { "zh-CN": "回合结束后自动发送 /compact", "zh-TW": "回合結束後自動傳送 /compact", "en": "Send /compact automatically after the turn" },
+        "hook_block": { "zh-CN": "拦截下一次调用，提示手动压缩", "zh-TW": "攔截下一次呼叫，提示手動壓縮", "en": "Block the next invocation until you compact" },
+        "auto_handoff": { "zh-CN": "让 Agent 写交接简报并开新会话", "zh-TW": "讓 Agent 寫交接簡報並開新對話", "en": "Have the agent write a brief and open a new conversation" }
+      }
+    },
+    "thresholdMode": {
+      "type": "enum",
+      "values": ["auto", "manual"],
+      "default": "auto",
+      "label": { "zh-CN": "阈值来源", "zh-TW": "閾值來源", "en": "Threshold source" },
+      "labels": {
+        "auto": { "zh-CN": "按模型和近期记录自动计算", "zh-TW": "依模型和近期記錄自動計算", "en": "Auto from model and recent history" },
+        "manual": { "zh-CN": "使用下方固定值", "zh-TW": "使用下方固定值", "en": "Use the fixed value below" }
+      }
+    },
+    "thresholdK": { "type": "number", "default": 180, "min": 50, "max": 2000, "step": 10, "label": { "zh-CN": "阈值 (K tokens，自动模式下作兜底)", "zh-TW": "閾值 (K tokens，自動模式下作備援)", "en": "Threshold (K tokens, fallback in auto mode)" } },
+    "softWarning": { "type": "boolean", "default": true, "label": { "zh-CN": "70% 起引导 Agent 用子代理分流", "zh-TW": "70% 起引導 Agent 用子代理分流", "en": "From 70%, nudge the agent to offload work to subagents" } },
+    "ledger": { "type": "boolean", "default": true, "label": { "zh-CN": "压缩后回注文件/命令账本", "zh-TW": "壓縮後回注檔案/指令帳本", "en": "Re-inject file/command ledger after compaction" } },
+    "idleTtlMinutes": { "type": "number", "default": 0, "min": 0, "max": 60, "label": { "zh-CN": "闲置多少分钟后预防性压缩 (0 关闭)", "zh-TW": "閒置多少分鐘後預防性壓縮 (0 關閉)", "en": "Compact after N idle minutes to beat cache expiry (0 = off)" } },
+    "settleSeconds": { "type": "number", "default": 8, "min": 0, "max": 300, "label": { "zh-CN": "回合结束后等待秒数", "zh-TW": "回合結束後等待秒數", "en": "Seconds to wait after the turn ends" } },
+    "cooldownSeconds": { "type": "number", "default": 120, "min": 15, "max": 3600, "label": { "zh-CN": "两次触发最短间隔 (秒)", "zh-TW": "兩次觸發最短間隔 (秒)", "en": "Minimum seconds between triggers" } },
+    "handoffArchiveOld": { "type": "boolean", "default": true, "label": { "zh-CN": "接力后归档旧会话", "zh-TW": "接力後封存舊對話", "en": "Archive the old conversation after handoff" } }
+  }
+}

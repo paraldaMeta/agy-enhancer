@@ -1,4 +1,4 @@
-import { timingSafeEqual } from 'node:crypto';
+import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join } from 'node:path';
@@ -12,7 +12,7 @@ const STATIC = new Map([['/', 'index.html'], ['/index.html', 'index.html'], ['/a
 const MAX_BODY = 1024 * 1024;
 
 function tokenOk(req, url, token) {
-  if (!token) return true;
+  if (!token) return false;
   const got = String(req.headers['x-sidecar-token'] || url.searchParams.get('token') || '');
   const a = Buffer.from(got);
   const b = Buffer.from(token);
@@ -56,6 +56,11 @@ export function publicModule(mod, core) {
 }
 
 export async function createPlusServer({ core = createCore({ log: (...a) => process.stderr.write(a.join(' ') + '\n') }), token = process.env.ANTIGRAVITY_SIDECAR_UI_TOKEN || '', startCdp = true } = {}) {
+  let authToken = String(token || '').trim();
+  if (!authToken) {
+    authToken = randomBytes(32).toString('base64url');
+    process.env.ANTIGRAVITY_SIDECAR_UI_TOKEN = authToken;
+  }
   const apis = new Map();
   const running = new Set();
   let supervisor = null;
@@ -131,7 +136,7 @@ export async function createPlusServer({ core = createCore({ log: (...a) => proc
         return send(res, 200, readFileSync(join(mod.dir, mod.surfaces.panel)), MIME['.js']);
       }
       if (!path.startsWith('/api/')) return send(res, 404, { ok: false });
-      if (!tokenOk(req, url, token)) return send(res, 401, { ok: false, error: 'unauthorized' });
+      if (!tokenOk(req, url, authToken)) return send(res, 401, { ok: false, error: 'unauthorized' });
 
       if (req.method === 'GET' && path === '/api/state') {
         return send(res, 200, {
@@ -167,6 +172,16 @@ export async function createPlusServer({ core = createCore({ log: (...a) => proc
         if (typeof fn !== 'function') return send(res, 404, { ok: false });
         const body = req.method === 'GET' ? {} : await readBody(req);
         const result = await fn({ url, body, req });
+        if (result?.$raw && Buffer.isBuffer(result.$raw.body)) {
+          res.writeHead(200, {
+            'content-type': String(result.$raw.contentType || 'application/octet-stream'),
+            'cache-control': 'no-store',
+            'x-content-type-options': 'nosniff',
+            'content-security-policy': "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'",
+            'content-length': result.$raw.body.length
+          });
+          return res.end(result.$raw.body);
+        }
         return send(res, 200, { ok: true, ...((result && typeof result === 'object' && !Array.isArray(result)) ? result : { result }) });
       }
       return send(res, 404, { ok: false });
@@ -177,6 +192,7 @@ export async function createPlusServer({ core = createCore({ log: (...a) => proc
 
   return {
     handler,
+    token: authToken,
     apis,
     supervisor,
     async close() {

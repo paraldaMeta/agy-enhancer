@@ -1,0 +1,36 @@
+{
+  "id": "project-icons",
+  "wave": 2,
+  "name": { "zh-CN": "项目图标", "zh-TW": "專案圖示", "en": "Project icons" },
+  "summary": {
+    "zh-CN": "为侧栏里的每个项目设置图标、emoji 和颜色。在项目的「⋯」菜单或悬停按钮里打开选择器，只存在本插件的数据目录。",
+    "zh-TW": "為側欄中的每個專案設定圖示、emoji 與顏色。從專案的「⋯」選單或懸停按鈕開啟選擇器，只儲存在本外掛的資料目錄。",
+    "en": "Give each sidebar project its own icon, emoji and color. Open the picker from the project's ⋯ menu or the hover button; stored only in this plugin's data folder."
+  },
+  "source": [
+    {
+      "repo": "https://github.com/L245T/antigravity-plugin",
+      "license": "0BSD",
+      "files": [
+        "common/project-presentation.js#paths/svg/projectFrom",
+        "common/renderer.js#applyHeaders/applyMenus/openEditor",
+        "common/daemon.cjs#validStyle/validateConfig (projects.json)",
+        "common/workspace-preferences.cjs#createStore (atomic write)"
+      ]
+    }
+  ],
+  "surfaces": { "page": "page.js", "api": "api.mjs" },
+  "conflictsWith": ["antigravity-plugin"],
+  "options": {
+    "hoverButton": {
+      "type": "boolean",
+      "default": true,
+      "label": { "zh-CN": "项目悬停时显示图标按钮", "zh-TW": "專案懸停時顯示圖示按鈕", "en": "Show an icon button when hovering a project" }
+    },
+    "menuItem": {
+      "type": "boolean",
+      "default": true,
+      "label": { "zh-CN": "在项目「⋯」菜单里加入入口", "zh-TW": "在專案「⋯」選單中加入入口", "en": "Add an entry to the project ⋯ menu" }
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "cli-statusline",
+  "wave": 2,
+  "name": { "zh-CN": "agy CLI 状态栏", "zh-TW": "agy CLI 狀態列", "en": "agy CLI status line" },
+  "summary": {
+    "zh-CN": "给终端版 agy 装一个状态栏：上下文占用、当前请求缓存率、运行状态，可选额度行。只写 ~/.gemini/antigravity-cli/settings.json 的 statusLine 一项，原值会备份、卸载时还原；已有别的状态栏时不会覆盖，除非你确认替换。",
+    "zh-TW": "給終端機版 agy 裝一個狀態列：上下文佔用、目前請求快取率、執行狀態，可選配額列。只寫 ~/.gemini/antigravity-cli/settings.json 的 statusLine 一項，原值會備份、解除安裝時還原；已有別的狀態列時不會覆蓋，除非你確認取代。",
+    "en": "Adds a status line to the terminal agy CLI: context usage, current-request cache rate, agent state and optional quota rows. Writes only the statusLine key of ~/.gemini/antigravity-cli/settings.json, backs up the previous value and restores it on uninstall; never replaces another status line unless you confirm."
+  },
+  "source": [
+    {
+      "repo": "https://github.com/wycocoyu/agy-context-dashboard",
+      "license": "MIT",
+      "files": ["cli/statusline.mjs", "cli/metrics.mjs", "cli/render.mjs", "cli/lifecycle.py", "manage.py#install-cli"]
+    }
+  ],
+  "surfaces": { "api": "api.mjs", "panel": "panel.js" },
+  "conflictsWith": ["antigravity-pulse"],
+  "options": {
+    "language": {
+      "type": "enum",
+      "values": ["auto", "zh-CN", "zh-TW", "en"],
+      "default": "auto",
+      "label": { "zh-CN": "语言", "zh-TW": "語言", "en": "Language" },
+      "labels": {
+        "auto": { "zh-CN": "跟随 Powertools", "zh-TW": "跟隨 Powertools", "en": "Follow Powertools" },
+        "zh-CN": { "zh-CN": "简体中文", "zh-TW": "簡體中文", "en": "Simplified Chinese" },
+        "zh-TW": { "zh-CN": "繁体中文", "zh-TW": "繁體中文", "en": "Traditional Chinese" },
+        "en": { "zh-CN": "英文", "zh-TW": "英文", "en": "English" }
+      }
+    },
+    "showQuota": { "type": "boolean", "default": true, "label": { "zh-CN": "显示额度行", "zh-TW": "顯示配額列", "en": "Show quota rows" } },
+    "hideClaude": { "type": "boolean", "default": false, "label": { "zh-CN": "隐藏 Claude 额度行", "zh-TW": "隱藏 Claude 配額列", "en": "Hide Claude quota row" } },
+    "showModel": { "type": "boolean", "default": false, "label": { "zh-CN": "顶行显示模型名", "zh-TW": "頂列顯示模型名", "en": "Show model on top line" } },
+    "details": { "type": "boolean", "default": false, "label": { "zh-CN": "显示详细 token 计数", "zh-TW": "顯示詳細 token 計數", "en": "Show detailed token counts" } },
+    "resetTime": {
+      "type": "enum",
+      "values": ["countdown", "exact"],
+      "default": "countdown",
+      "label": { "zh-CN": "额度重置显示", "zh-TW": "配額重設顯示", "en": "Quota reset display" },
+      "labels": {
+        "countdown": { "zh-CN": "倒计时", "zh-TW": "倒數", "en": "Countdown" },
+        "exact": { "zh-CN": "具体时间", "zh-TW": "具體時間", "en": "Clock time" }
+      }
+    }
+  }
+}

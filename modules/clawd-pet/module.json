@@ -1,0 +1,58 @@
+{
+  "id": "clawd-pet",
+  "wave": 3,
+  "name": { "zh-CN": "Clawd 像素螃蟹", "zh-TW": "Clawd 像素螃蟹", "en": "Clawd pixel crab" },
+  "summary": {
+    "zh-CN": "一只住在窗口角落的像素螃蟹：19 套动画、戳一戳 / 顺毛 / 挠痒痒、投喂、Konami 彩蛋和抓 Bug 小游戏。可拖到任意位置（位置会记住），Agent 工作时会跟着敲键盘，窗口太窄时自动隐藏。",
+    "zh-TW": "一隻住在視窗角落的像素螃蟹：19 套動畫、戳一戳 / 順毛 / 搔癢、餵食、Konami 彩蛋和抓 Bug 小遊戲。可拖到任意位置（位置會記住），Agent 工作時會跟著敲鍵盤，視窗太窄時自動隱藏。",
+    "en": "A pixel crab that lives in a corner of the window: 19 animations, poke / pet / tickle, snacks, a Konami easter egg and a bug-catcher mini game. Drag it anywhere (position is remembered); it types along while the agent works and hides when the window is narrow."
+  },
+  "source": [
+    { "repo": "https://github.com/0DNANCY/agy-claude-style", "license": "MIT", "files": ["crab-assets.js", "mascot-core.js", "pet-eggs.js", "sidecars/panel/ui/pet-stage.js", "ui-runtime.js#crab"] },
+    { "repo": "https://github.com/Nwflower/dsh-claude-style", "license": "MIT", "files": ["pixel crab sprite sheets (via agy-claude-style crab-assets.js)"] }
+  ],
+  "surfaces": { "page": "page.js", "api": "api.mjs" },
+  "conflictsWith": ["agy-claude-style"],
+  "options": {
+    "mode": {
+      "type": "enum", "values": ["companion", "playground", "focus"], "default": "companion",
+      "labels": {
+        "companion": { "zh-CN": "陪伴（默认）", "zh-TW": "陪伴（預設）", "en": "Companion (default)" },
+        "playground": { "zh-CN": "游乐场（更多彩蛋）", "zh-TW": "遊樂場（更多彩蛋）", "en": "Playground (more eggs)" },
+        "focus": { "zh-CN": "专注（不说话、不随机动）", "zh-TW": "專注（不說話、不隨機動）", "en": "Focus (quiet, no random idles)" }
+      },
+      "label": { "zh-CN": "模式", "zh-TW": "模式", "en": "Mode" }
+    },
+    "personality": {
+      "type": "enum", "values": ["cozy", "tsundere", "zen"], "default": "cozy",
+      "labels": {
+        "cozy": { "zh-CN": "暖心", "zh-TW": "暖心", "en": "Cozy" },
+        "tsundere": { "zh-CN": "傲娇", "zh-TW": "傲嬌", "en": "Tsundere" },
+        "zen": { "zh-CN": "禅", "zh-TW": "禪", "en": "Zen" }
+      },
+      "label": { "zh-CN": "性格", "zh-TW": "性格", "en": "Personality" }
+    },
+    "accessory": {
+      "type": "enum",
+      "values": ["auto", "none", "scholar-hat", "conductor-bowtie", "breaker-shield", "tidy-headband", "night-moon", "green-crown", "contra-visor", "duck-buddy"],
+      "default": "auto",
+      "labels": {
+        "auto": { "zh-CN": "自动（节日 / 已解锁）", "zh-TW": "自動（節日 / 已解鎖）", "en": "Auto (seasonal / unlocked)" },
+        "none": { "zh-CN": "不戴", "zh-TW": "不戴", "en": "None" },
+        "scholar-hat": { "zh-CN": "学者帽", "zh-TW": "學者帽", "en": "Scholar cap" },
+        "conductor-bowtie": { "zh-CN": "指挥领结", "zh-TW": "指揮領結", "en": "Conductor bow" },
+        "breaker-shield": { "zh-CN": "守护徽", "zh-TW": "守護徽", "en": "Shield" },
+        "tidy-headband": { "zh-CN": "整理头带", "zh-TW": "整理頭帶", "en": "Tidy headband" },
+        "night-moon": { "zh-CN": "星月帽", "zh-TW": "星月帽", "en": "Night moon" },
+        "green-crown": { "zh-CN": "连绿冠", "zh-TW": "連綠冠", "en": "Green crown" },
+        "contra-visor": { "zh-CN": "霓虹镜", "zh-TW": "霓虹鏡", "en": "Contra visor" },
+        "duck-buddy": { "zh-CN": "小黄鸭", "zh-TW": "小黃鴨", "en": "Rubber duck" }
+      },
+      "label": { "zh-CN": "配饰", "zh-TW": "配飾", "en": "Accessory" }
+    },
+    "scale": { "type": "number", "default": 1, "min": 0.75, "max": 2, "step": 0.25, "label": { "zh-CN": "大小", "zh-TW": "大小", "en": "Size" } },
+    "minWindowWidth": { "type": "number", "default": 960, "min": 0, "max": 3000, "label": { "zh-CN": "窗口窄于此宽度时隐藏 (px)", "zh-TW": "視窗窄於此寬度時隱藏 (px)", "en": "Hide below window width (px)" } },
+    "reactToAgent": { "type": "boolean", "default": true, "label": { "zh-CN": "跟随 Agent 工作状态", "zh-TW": "跟隨 Agent 工作狀態", "en": "React to agent activity" } },
+    "draftEggs": { "type": "boolean", "default": true, "label": { "zh-CN": "输入框关键词彩蛋（仅本地匹配）", "zh-TW": "輸入框關鍵詞彩蛋（僅本機比對）", "en": "Composer keyword eggs (matched locally)" } }
+  }
+}

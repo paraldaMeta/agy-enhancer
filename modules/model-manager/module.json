@@ -1,0 +1,42 @@
+{
+  "id": "model-manager",
+  "wave": 3,
+  "name": { "zh-CN": "模型管理", "zh-TW": "模型管理", "en": "Model manager" },
+  "summary": {
+    "zh-CN": "在原生模型菜单里加收藏星标、隐藏、自定义排序和 Ctrl+Alt+字母 快捷键；可切换成元素周期表视图（附静态 API 单价估算），并在菜单顶部提供推理档位滑块（含 Orchestrator 主模型档位）。偏好存于本插件私有 models.json。",
+    "zh-TW": "在原生模型選單裡加收藏星標、隱藏、自訂排序和 Ctrl+Alt+字母 快捷鍵；可切換成元素週期表檢視（附靜態 API 單價估算），並在選單頂部提供推理檔位滑桿（含 Orchestrator 主模型檔位）。偏好存於本外掛私有 models.json。",
+    "en": "Adds favorite stars, hiding, custom order and Ctrl+Alt+letter shortcuts to the native model menu, an optional periodic-table view with static API list-price estimates, and an effort slider at the top of the menu (including the Orchestrator master's effort). Preferences live in this plugin's private models.json."
+  },
+  "source": [
+    {
+      "repo": "https://github.com/L245T/antigravity-plugin",
+      "license": "0BSD",
+      "files": ["common/model-ui.js", "common/model-controls.js", "common/model-controls.cjs", "common/model-preferences.cjs", "common/shortcuts.js#selectModel"]
+    },
+    {
+      "repo": "https://github.com/lyufeng000/Antigravity-Mods",
+      "license": "MIT",
+      "files": ["agy-periodic-model/src/periodic-model-preload.js#ELEMENTS,renderPeriodicView,renderDetailCard", "agy-periodic-model/src/periodic-model-main-ipc.js#cloneDefaultPricing"]
+    }
+  ],
+  "surfaces": { "page": "page.js", "api": "api.mjs", "panel": "panel.js" },
+  "keys": [],
+  "conflictsWith": ["agy-beautify", "antigravity-plugin", "agy-claude-style"],
+  "options": {
+    "periodicView": {
+      "type": "boolean",
+      "default": true,
+      "label": { "zh-CN": "提供周期表视图切换", "zh-TW": "提供週期表檢視切換", "en": "Offer the periodic-table view" }
+    },
+    "effortSlider": {
+      "type": "boolean",
+      "default": true,
+      "label": { "zh-CN": "菜单顶部推理档位滑块", "zh-TW": "選單頂部推理檔位滑桿", "en": "Effort slider at the top of the menu" }
+    },
+    "showPrice": {
+      "type": "boolean",
+      "default": true,
+      "label": { "zh-CN": "显示静态 API 单价估算", "zh-TW": "顯示靜態 API 單價估算", "en": "Show static API list-price estimates" }
+    }
+  }
+}

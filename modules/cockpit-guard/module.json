@@ -1,0 +1,24 @@
+{
+  "id": "cockpit-guard",
+  "wave": 1,
+  "name": { "zh-CN": "编码护栏", "zh-TW": "編碼護欄", "en": "Cockpit guard" },
+  "summary": {
+    "zh-CN": "同一工具连续同类报错时熔断自动重试，保护额度；每次调用前给 git 工作区拍一个影子检查点（隐藏引用，不碰暂存区、工作区和分支）；可选在对话里显示一行状态。面板列出检查点和手动恢复命令，从不自动恢复。",
+    "zh-TW": "同一工具連續同類錯誤時熔斷自動重試，保護額度；每次呼叫前給 git 工作區拍一個影子檢查點（隱藏參照，不碰暫存區、工作區和分支）；可選在對話裡顯示一行狀態。面板列出檢查點和手動還原指令，從不自動還原。",
+    "en": "Stops runaway retries after repeated identical tool failures, takes a git shadow checkpoint before each invocation (hidden ref; never touches your index, working tree or branches), and can show a one-line status in the chat. The panel lists checkpoints with manual restore commands and never restores on its own."
+  },
+  "source": [
+    { "repo": "https://github.com/0DNANCY/agy-claude-style", "license": "MIT", "files": ["hooks/cockpit-hook.mjs"] }
+  ],
+  "surfaces": { "hook": "hook.mjs", "api": "api.mjs", "panel": "panel.js" },
+  "hookEvents": ["PreInvocation", "PostToolUse", "Stop"],
+  "conflictsWith": ["agy-claude-style"],
+  "options": {
+    "loopBreaker": { "type": "boolean", "default": true, "label": { "zh-CN": "循环熔断", "zh-TW": "循環熔斷", "en": "Loop breaker" } },
+    "loopBreakerThreshold": { "type": "number", "default": 3, "min": 2, "max": 10, "label": { "zh-CN": "连续几次同类报错后熔断", "zh-TW": "連續幾次同類錯誤後熔斷", "en": "Trip after N identical failures" } },
+    "shadowCheckpoint": { "type": "boolean", "default": true, "label": { "zh-CN": "git 影子检查点", "zh-TW": "git 影子檢查點", "en": "Git shadow checkpoints" } },
+    "checkpointUntracked": { "type": "boolean", "default": true, "label": { "zh-CN": "检查点包含未跟踪文件（遵守 .gitignore）", "zh-TW": "檢查點包含未追蹤檔案（遵守 .gitignore）", "en": "Include untracked files (respects .gitignore)" } },
+    "maxCheckpoints": { "type": "number", "default": 40, "min": 5, "max": 200, "label": { "zh-CN": "最多保留检查点", "zh-TW": "最多保留檢查點", "en": "Checkpoints to keep" } },
+    "inlineStatus": { "type": "boolean", "default": false, "label": { "zh-CN": "在对话里显示状态行", "zh-TW": "在對話裡顯示狀態列", "en": "Show inline status in the chat" } }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "id": "im-remote",
+  "wave": 3,
+  "name": { "zh-CN": "飞书 / 企微远程遥控", "zh-TW": "飛書 / 企微遠端遙控", "en": "Feishu / WeCom remote" },
+  "summary": {
+    "zh-CN": "用手机上的飞书（Lark）或企业微信机器人遥控本机 Antigravity：发文字投递到对话、按项目/对话卡片切换或后台锁定、新建对话、查看状态、桌面截图和整段对话长图，本轮结束后把结果推回手机。扫码一键建机器人；只有绑定的机主能操作，不会执行任何命令行。",
+    "zh-TW": "用手機上的飛書（Lark）或企業微信機器人遙控本機 Antigravity：傳文字投遞到對話、依專案/對話卡片切換或背景鎖定、新建對話、查看狀態、桌面截圖和整段對話長圖，本輪結束後把結果推回手機。掃碼一鍵建機器人；只有綁定的機主能操作，不會執行任何命令列。",
+    "en": "Control this Antigravity from a Feishu/Lark or WeCom bot on your phone: send prompts, switch or background-pin conversations from project/conversation cards, start new chats, check status, take desktop or whole-conversation screenshots, and get the result pushed back when a turn ends. One-scan bot setup; only bound owners can control it and no shell commands are ever run."
+  },
+  "source": [
+    {
+      "repo": "https://github.com/hongyanmo/agy-beautify",
+      "license": "MIT",
+      "files": [
+        "sidecars/beautify_hub/im_bridge.mjs",
+        "sidecars/beautify_hub/qr_svg.mjs",
+        "sidecars/beautify_hub/server.mjs#/api/im/*,getRemoteRuntime,runAgentApi,watchBackgroundConversation",
+        "sidecars/beautify_hub/injector.mjs#remoteSendPrompt,remoteSwitchConversation,remoteNewConversation,readRemoteSnapshot,captureRemoteScreenshot"
+      ]
+    }
+  ],
+  "surfaces": { "page": "page.js", "api": "api.mjs", "panel": "panel.js" },
+  "conflictsWith": ["agy-beautify"],
+  "options": {
+    "feishu": {
+      "type": "boolean",
+      "default": true,
+      "label": { "zh-CN": "启用飞书 / Lark 连接", "zh-TW": "啟用飛書 / Lark 連線", "en": "Connect Feishu / Lark" }
+    },
+    "wecom": {
+      "type": "boolean",
+      "default": true,
+      "label": { "zh-CN": "启用企业微信连接", "zh-TW": "啟用企業微信連線", "en": "Connect WeCom" }
+    },
+    "deliveryMode": {
+      "type": "enum",
+      "values": ["auto", "composer"],
+      "default": "auto",
+      "label": { "zh-CN": "投递方式", "zh-TW": "投遞方式", "en": "Delivery" },
+      "labels": {
+        "auto": { "zh-CN": "优先官方 agentapi（以你的身份，桌面可见）", "zh-TW": "優先官方 agentapi（以你的身分，桌面可見）", "en": "Prefer official agentapi (as you, visible on desktop)" },
+        "composer": { "zh-CN": "总是写入桌面输入框", "zh-TW": "總是寫入桌面輸入框", "en": "Always type into the desktop composer" }
+      }
+    },
+    "notifyOnFinish": {
+      "type": "boolean",
+      "default": true,
+      "label": { "zh-CN": "远程发起的任务完成后推送结果", "zh-TW": "遠端發起的任務完成後推送結果", "en": "Push the result when a remote turn finishes" }
+    },
+    "rateLimitPerMin": {
+      "type": "number",
+      "default": 12,
+      "min": 1,
+      "max": 60,
+      "label": { "zh-CN": "每分钟最多指令数", "zh-TW": "每分鐘最多指令數", "en": "Max commands per minute" }
+    },
+    "longShotTiles": {
+      "type": "number",
+      "default": 10,
+      "min": 2,
+      "max": 12,
+      "label": { "zh-CN": "长截图最多屏数", "zh-TW": "長截圖最多屏數", "en": "Long screenshot max tiles" }
+    }
+  }
+}

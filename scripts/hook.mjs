@@ -13,19 +13,24 @@ function readStdin() {
 
 export async function runHook(event, payload, { core = createCore() } = {}) {
   const config = core.effectiveConfig();
-  const outputs = [];
-  for (const mod of core.modules) {
-    if (!mod.hookEvents.includes(event) || !config.modules[mod.id].enabled) continue;
+  const mods = core.modules.filter(mod => mod.hookEvents.includes(event) && config.modules[mod.id].enabled);
+  const results = await Promise.all(mods.map(async mod => {
     try {
       const handle = await importSurface(mod, 'hook');
       const ctx = { ...core.baseCtx(mod), event, payload, options: config.modules[mod.id].options, lang: config.lang };
-      const out = await Promise.race([
+      return await Promise.race([
         Promise.resolve(handle(ctx)),
         new Promise(resolve => setTimeout(() => resolve(null), HOOK_BUDGET_MS).unref())
       ]);
-      if (out) outputs.push(out);
-      if (out?.terminationBehavior === 'terminate') break;
-    } catch {}
+    } catch {
+      return null;
+    }
+  }));
+  const outputs = [];
+  for (const out of results) {
+    if (!out) continue;
+    outputs.push(out);
+    if (out.terminationBehavior === 'terminate') break;
   }
   return mergeHookOutputs(outputs);
 }

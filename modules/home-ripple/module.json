@@ -1,0 +1,25 @@
+{
+  "id": "home-ripple",
+  "wave": 3,
+  "name": { "zh-CN": "首页字符水波", "zh-TW": "首頁字元水波", "en": "Home ASCII ripple" },
+  "summary": {
+    "zh-CN": "在空白的新对话首页铺一层若隐若现的等宽字符矩阵，点击空白处会荡开水波。只在首页显示，位于原生内容之下且不拦截点击；窗口隐藏时暂停，减少动态效果时只画一帧静态纹理。",
+    "zh-TW": "在空白的新對話首頁鋪一層若隱若現的等寬字元矩陣，點擊空白處會盪開水波。只在首頁顯示，位於原生內容之下且不攔截點擊；視窗隱藏時暫停，減少動態效果時只畫一幀靜態紋理。",
+    "en": "A faint monospace glyph field behind the empty new-conversation home view; clicking empty space sends out a ripple. Home view only, sits under native content and never takes clicks. Pauses while hidden; with reduced motion it draws one still frame."
+  },
+  "source": [
+    { "repo": "https://github.com/0DNANCY/agy-claude-style", "license": "MIT", "files": ["ripple-core.js", "ui-runtime.js#syncRipple"] }
+  ],
+  "surfaces": { "page": "page.js" },
+  "conflictsWith": ["agy-claude-style"],
+  "options": {
+    "opacity": { "type": "number", "default": 0.7, "min": 0.1, "max": 1, "step": 0.05, "label": { "zh-CN": "不透明度", "zh-TW": "不透明度", "en": "Opacity" } },
+    "interactive": { "type": "boolean", "default": true, "label": { "zh-CN": "点击荡开水波", "zh-TW": "點擊盪開水波", "en": "Click to ripple" } },
+    "autoRipple": { "type": "boolean", "default": false, "label": { "zh-CN": "偶尔自动泛起水波", "zh-TW": "偶爾自動泛起水波", "en": "Occasional ambient ripples" } },
+    "renderer": {
+      "type": "enum", "values": ["auto", "2d"], "default": "auto",
+      "labels": { "auto": { "zh-CN": "自动（WebGL2 优先）", "zh-TW": "自動（WebGL2 優先）", "en": "Auto (WebGL2 first)" }, "2d": { "zh-CN": "Canvas 2D", "zh-TW": "Canvas 2D", "en": "Canvas 2D" } },
+      "label": { "zh-CN": "渲染方式", "zh-TW": "繪製方式", "en": "Renderer" }
+    }
+  }
+}
