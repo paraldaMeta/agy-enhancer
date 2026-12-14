@@ -66,7 +66,9 @@ cd agy-enhancer
 npm run install:local     # 复制到 ~/.gemini/config/plugins/ 并启用
 ```
 
-下次启动 Antigravity 后，打开侧栏的「Agy Enhancer」面板，按需开启模块。Enhancer 不会启动或重启客户端。Powertools 的 macOS 冷启动自动重启设置仍由 Powertools 管理。
+下次启动 Antigravity 后，点击右上角的侧面板按钮（Toggle Side Panel），选择「插件 → Agy Enhancer」。在「模块」页点击各项右侧的开关。Enhancer 不会启动或重启客户端。Powertools 的 macOS 冷启动自动重启设置仍由 Powertools 管理。
+
+如果更新后旧窗口仍只显示标题，可用 **File → New Window** 打开新窗口，进入同一会话，再打开右侧的 Agy Enhancer。无需退出原会话。
 
 ### 从 0.1 升级到 0.2
 
@@ -98,7 +100,7 @@ node scripts/uninstall.mjs --purge # 连数据一起删除
 | 页面与进程 | 关闭最后一个页面模块或失去实例锁后断开 CDP。独立 agy-fast、agy-dart 或已知同类 MCP 启用时暂停内置批量与上下文工具 |
 | 快捷键不撞车 | 比对 Powertools 和其他模块的快捷键，模型管理会跳过已被 Powertools 占用的组合 |
 
-面板里的「冲突医生」可随时重新扫描。识别范围取决于插件清单、宿主启用状态、已知 MCP 名称与路径和模块声明。自定义别名或未知插件可能需要手动排查。
+面板里的「冲突检查」可随时重新扫描。识别范围取决于插件清单、宿主启用状态、已知 MCP 名称与路径和模块声明。自定义别名或未知插件可能需要手动排查。
 
 ## 开发
 
@@ -150,7 +152,9 @@ cd agy-enhancer
 npm run install:local
 ```
 
-Open Agy Enhancer in the side pane on the next launch. For an existing installation, `node scripts/install.mjs --no-enable` updates files while preserving the host configuration. The installer and the plugin leave the running app and Powertools launch preferences alone.
+On the next launch, click **Toggle Side Panel** in the upper right, choose **Plugins → Agy Enhancer**, and turn on individual features under **Modules**. If the existing window still shows only the title after an update, choose **File → New Window**, open the same conversation and open the panel there.
+
+For an existing installation, `node scripts/install.mjs --no-enable` updates files while preserving the host configuration. The installer and the plugin leave the running app and Powertools launch preferences alone.
 
 - The sidecar scans for known overlaps and suspends affected modules. When all modules are off it loads no module APIs and opens no CDP connections.
 - The single `ptmod-plus` MCP server exposes `fast_batch__` and `dart_context__` tools on demand. Update saved references from 0.1. Clients that cache lists may require a reload. The host must rescan hook and skill files after changes.

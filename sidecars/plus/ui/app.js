@@ -1,3 +1,6 @@
+// The plugin: WebView may skip module scripts. Keep the classic entry scoped.
+(() => {
+'use strict';
 const token = new URLSearchParams(location.search).get('token') || '';
 const headers = token ? { 'x-sidecar-token': token, 'content-type': 'application/json' } : { 'content-type': 'application/json' };
 let state = null;
@@ -180,3 +183,4 @@ async function refresh() {
 document.getElementById('doctor').addEventListener('click', () => api('/api/doctor', {}).then(refresh).catch(showError));
 refresh().catch(err => { document.getElementById('content').textContent = String(err); });
 setInterval(() => { if (tab === 'modules') refresh().catch(() => {}); }, 15000);
+})();
