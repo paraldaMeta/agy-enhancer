@@ -215,7 +215,7 @@ globalThis.__ptmodPlus.define('model-manager', ctx => {
     const out = [];
     const rows = new Set();
     for (const label of panel.querySelectorAll(ITEMS)) {
-      if (label.closest('[data-ptmod-plus]')) continue;
+      if (label.closest('[data-ptmod-plus]') || label.closest(PANEL) !== panel || label.closest(FOREIGN)) continue;
       const row = label.closest('[role=menuitem]');
       if (!row || rows.has(row) || !panel.contains(row) || row.closest(MASTER_ROW)) continue;
       const name = nameOf(label);
@@ -716,23 +716,33 @@ globalThis.__ptmodPlus.define('model-manager', ctx => {
     return wrap;
   }
 
-  function placeEffort(panel, sig, build) {
-    let section = [...panel.children].find(c => c.classList?.contains(`${P}-effort`));
-    if (section?.dataset.sig === sig) return;
+  // The list can be inside a scroll wrapper. Search at the same depth we insert
+  // into, and only reuse a live control whose handlers still target this row.
+  const effortRows = new WeakMap();
+  function effortSections(panel) {
+    return [...panel.querySelectorAll(`.${P}-effort[data-ptmod-plus="${ctx.id}"]`)]
+      .filter(node => node.closest(PANEL) === panel && !node.closest(FOREIGN));
+  }
+
+  function placeEffort(panel, row, sig, build) {
+    const sections = effortSections(panel);
+    const current = sections.find(node => effortRows.get(node) === row && node.dataset.sig === sig);
+    for (const node of sections) if (node !== current) node.remove();
+    if (current) return;
     const next = mine('div', { class: cls('effort'), dataset: { sig } });
     // Hover and press events would otherwise move the native menu highlight or close it.
     for (const type of ['keydown', 'pointerdown', 'mousedown', 'click', 'pointerover', 'pointermove', 'mouseover', 'mousemove']) {
       next.addEventListener(type, e => e.stopPropagation());
     }
     next.append(...build());
-    if (section) { section.replaceWith(next); return; }
-    const groups = panel.querySelector(`[${ATTR.groups}]`);
-    if (groups && groups !== panel && panel.contains(groups)) groups.after(next);
+    effortRows.set(next, row);
+    const groups = row.parentElement;
+    if (groups && groups !== panel) groups.after(next);
     else panel.append(next);
   }
 
   function removeEffort(panel) {
-    for (const c of [...panel.children]) if (c.classList?.contains(`${P}-effort`)) c.remove();
+    for (const node of effortSections(panel)) node.remove();
   }
 
   function activeIndexFor(options, label, saved) {
@@ -758,7 +768,7 @@ globalThis.__ptmodPlus.define('model-manager', ctx => {
       const list2 = knownMasters();
       const activeIndex = activeIndexFor(options, parsed.effortLabel);
       const sig = JSON.stringify(['orch', ctx.lang, parsed, options, list2]);
-      placeEffort(panel, sig, () => {
+      placeEffort(panel, orch.row, sig, () => {
         const chips = ctx.el('div', { class: cls('chips') }, list2.map(m => isolate(ctx.el('button', {
           type: 'button', class: cls('chip'), 'aria-pressed': String(m === parsed.master), text: m
         }), () => {
@@ -783,7 +793,7 @@ globalThis.__ptmodPlus.define('model-manager', ctx => {
     }
     const activeIndex = activeIndexFor(options, sel.effortLabel, choice(sel.base).effort);
     const sig = JSON.stringify(['model', ctx.lang, sel, options]);
-    placeEffort(panel, sig, () => [zone({
+    placeEffort(panel, entry.row, sig, () => [zone({
       title: t('effort'), current: sel.base, options, activeIndex,
       onCommit: o => {
         void chooseEffort(entry.row, o.value).then(ok => { if (ok) void save({ name: sel.base, field: 'effort', value: o.value }); });
@@ -913,7 +923,7 @@ globalThis.__ptmodPlus.define('model-manager', ctx => {
     for (const panel of document.querySelectorAll(PANEL)) {
       if (panel.closest(FOREIGN) || panel.closest('[data-ptmod-plus]')) continue;
       const list = entries(panel);
-      if (!list.length) continue;
+      if (!list.length) { removeEffort(panel); continue; }
       rememberKnown(list);
       decorate(panel, list);
       headerTools(panel);

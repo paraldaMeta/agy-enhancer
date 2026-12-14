@@ -268,6 +268,68 @@ test('model-manager: Ctrl+Alt shortcut selects the model with its remembered eff
   env.close();
 });
 
+function nestModelList(env, fx) {
+  const wrapper = env.document.createElement('div');
+  const list = fx.panel.querySelector('.list');
+  list.replaceWith(wrapper);
+  wrapper.append(list, env.document.createElement('footer'));
+  return wrapper;
+}
+
+test('model-manager: nested menus keep a single live effort slider during repeated updates', async t => {
+  const { env, fx } = setup();
+  t.after(() => env.close());
+  fx.open();
+  const wrapper = nestModelList(env, fx);
+  const selector = '.ptmod-plus-model-manager-effort';
+  const section = await waitFor(env, () => wrapper.querySelector(selector));
+  const slider = section.querySelector('input[type=range]');
+  const footer = wrapper.querySelector('footer');
+  for (let i = 0; i < 8; i++) {
+    footer.textContent = String(i);
+    await env.tick(30);
+  }
+  assert.equal(fx.panel.querySelectorAll(selector).length, 1);
+  assert.equal(wrapper.querySelector('input[type=range]'), slider, 'keep the original control during interaction');
+  assert.equal(slider.getAttribute('aria-valuetext'), 'High');
+  assert.equal(fx.changes, 0);
+  fx.set({ base: 'Gemini 4 Neon', effort: 'low' });
+  await waitFor(env, () => wrapper.querySelector('input[aria-valuetext="Low"]'));
+  assert.equal(fx.panel.querySelectorAll(selector).length, 1);
+  fx.set({ base: 'Claude Fixture' });
+  await waitFor(env, () => !fx.panel.querySelector(selector));
+});
+
+test('model-manager: reconcile stale nested sliders without touching foreign controls or binding to old rows', async t => {
+  const { env, fx } = setup();
+  t.after(() => env.close());
+  fx.open();
+  const wrapper = nestModelList(env, fx);
+  const selector = '.ptmod-plus-model-manager-effort';
+  const original = await waitFor(env, () => wrapper.querySelector(selector));
+  const foreign = env.document.createElement('div');
+  foreign.className = original.className;
+  foreign.setAttribute('data-agy-powertools-root', '');
+  wrapper.prepend(foreign, original.cloneNode(true));
+  fx.panel.append(original.cloneNode(true));
+  const own = () => fx.panel.querySelectorAll(selector + '[data-ptmod-plus="model-manager"]');
+  fx.trigger.setAttribute('aria-expanded', 'true');
+  await waitFor(env, () => own().length === 1);
+  assert.equal(own()[0], original);
+  const row = fx.row('Gemini 4 Neon');
+  const replacement = row.cloneNode(true);
+  row.replaceWith(replacement);
+  await waitFor(env, () => own().length === 1 && own()[0] !== original);
+  env.enable('model-manager', { effortSlider: false }, 'en');
+  await waitFor(env, () => !own().length);
+  assert.ok(foreign.isConnected);
+  env.enable('model-manager', { effortSlider: true }, 'en');
+  await waitFor(env, () => own().length === 1);
+  wrapper.querySelector('.list').remove();
+  await waitFor(env, () => !own().length);
+  assert.ok(foreign.isConnected);
+});
+
 test('model-manager: effort slider learns native levels and commits through the native submenu', async () => {
   const { env, fx, store } = setup();
   await env.tick(30);
@@ -305,7 +367,11 @@ test('model-manager: Orchestrator zone switches master and effort', async () => 
   fx.set({ base: 'Orchestrator', master: 'Gemini 4 Neon', effort: 'high' });
   await env.tick(30);
   fx.open();
+  const wrapper = nestModelList(env, fx);
   const section = await waitFor(env, () => q(env, '.ptmod-plus-model-manager-effort'), 4000);
+  wrapper.querySelector('footer').textContent = 'Usage';
+  await env.tick(50);
+  assert.equal(wrapper.querySelectorAll('input[type=range]').length, 1);
   assert.ok(store.prefs.efforts['Orchestrator › Gemini 4 Neon']);
   const chips = [...section.querySelectorAll('.ptmod-plus-model-manager-chip')];
   assert.deepEqual(chips.map(c => c.textContent), ['Gemini 4 Neon', 'Gemini 4 Argon']);
