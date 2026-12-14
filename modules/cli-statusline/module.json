@@ -15,7 +15,8 @@
     }
   ],
   "surfaces": { "api": "api.mjs", "panel": "panel.js" },
-  "conflictsWith": ["antigravity-pulse"],
+  "conflictsWith": ["antigravity-pulse", "agy-hud"],
+  "exclusiveWith": ["cli-hud"],
   "options": {
     "language": {
       "type": "enum",

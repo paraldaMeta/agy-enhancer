@@ -1,27 +1,15 @@
 // Install logic adapted from wycocoyu/agy-context-dashboard manage.py install-cli / cli/lifecycle.py
 // (MIT, Copyright (c) 2026 AG Pulse contributors).
-import { existsSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { basename, delimiter, isAbsolute, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createLifecycle } from './lifecycle.mjs';
+import { createLifecycle, findNode, nodeOverride } from '../../lib/cli.mjs';
 import { previewPayload, renderStatus } from './statusline.mjs';
 
 export const SCRIPT = fileURLToPath(new URL('./statusline.mjs', import.meta.url));
 
-const isFile = p => { try { return statSync(p).isFile(); } catch { return false; } };
+export { findNode };
 
-export function findNode({ execPath = process.execPath, env = process.env, platform = process.platform } = {}) {
-  if (/^node(?:\.exe)?$/i.test(basename(execPath)) && isFile(execPath)) return execPath;
-  const names = platform === 'win32' ? ['node.exe'] : ['node'];
-  for (const dir of String(env.PATH || env.Path || '').split(delimiter)) {
-    if (!dir || !isAbsolute(dir)) continue;
-    for (const name of names) if (isFile(join(dir, name))) return join(dir, name);
-  }
-  throw Object.assign(new Error('Node.js 20+ not found on PATH; pass an absolute node path'), { status: 400 });
-}
-
-export default function createApi(ctx, { home = homedir(), resolveNode = () => findNode(), platform = process.platform, script = SCRIPT } = {}) {
+export default function createApi(ctx, { home = ctx.home || homedir(), resolveNode = () => findNode(), platform = process.platform, script = SCRIPT } = {}) {
   const lc = createLifecycle({ home, dataDir: ctx.dataDir, script, resolveNode, platform });
 
   const cliOptions = () => {
@@ -36,11 +24,6 @@ export default function createApi(ctx, { home = homedir(), resolveNode = () => f
     };
   };
 
-  const nodeOverride = raw => {
-    if (raw === undefined || raw === null || raw === '') return null;
-    if (typeof raw !== 'string' || !isAbsolute(raw) || !existsSync(raw)) throw Object.assign(new Error('node must be an absolute path to an existing executable'), { status: 400 });
-    return raw;
-  };
 
   return {
     routes: {
@@ -62,6 +45,7 @@ export default function createApi(ctx, { home = homedir(), resolveNode = () => f
       'POST /install': async ({ body }) => lc.install({ force: body?.force === true, options: cliOptions(), node: nodeOverride(body?.node) }),
       'POST /uninstall': async () => lc.uninstall()
     },
+    deactivate: () => lc.uninstall(),
     async onOptions() {
       try { await lc.sync(cliOptions()); } catch (err) { ctx.log?.('statusLine sync failed', err.message); }
     }

@@ -11,29 +11,29 @@
   agy-powertools/              ← 上游 Powertools 原样安装、原样自动更新，本项目从不写入
   agy-powertools-mods-plus/    ← 本项目
     plugin.json
-    hooks.json                 ← 只用 ptmod-plus/* 命名空间
+    hooks.json                 ← 按有效模块生成，默认 {}，事件归入 ptmod-plus/dispatch
     mcp_config.json            ← 只注册 ptmod-plus 一个 MCP server
     subagent-adapter.json      ← 额外子代理后端走 Powertools 官方适配器协议
-    sidecars/plus/             ← 唯一的常驻进程：CDP 监督器 + 面板 Web UI
+    sidecars/plus/             ← 面板 Web UI 和按需启用的 CDP 监督器
     modules/<id>/              ← 每个功能一个模块，默认关闭
 ~/.gemini/antigravity/plugin_data/agy-powertools-mods-plus/   ← 本项目全部数据
 ```
 
-不 fork Powertools 的原因：它约 14 MB JS、几乎每天发版，fork 之后无法跟进。走官方伴生插件规范（`docs/COMPANION_PLUGINS.md`），Powertools 升级不会影响本项目。
+不 fork Powertools 的原因：它约 14 MB JS、几乎每天发版，fork 之后无法跟进。走官方伴生插件规范（`docs/COMPANION_PLUGINS.md`），升级时通过伴生协议测试检查兼容性。
 
 ## 2. 不冲突规则（硬约束，写进测试）
 
 | 冲突面 | 规则 |
 | --- | --- |
 | 启动与调试端口 | 不提供启动器、不重启客户端、不加 `--remote-debugging-port`；只读 Powertools 已经打开的 `DevToolsActivePort`。端口不存在时整个页面注入层休眠。 |
-| CDP 注入 | 全插件只有一个 CDP 客户端（sidecar 内，pid 锁保证单实例）；只用 `Runtime.evaluate`，不用 `addScriptToEvaluateOnNewDocument`；页面全局只占 `globalThis.__ptmodPlus`。 |
+| CDP 注入 | 同一数据目录只有持锁进程可以连接 CDP，一个窗口一条连接，失去锁时断开；只用 `Runtime.evaluate`，不用 `addScriptToEvaluateOnNewDocument`；页面全局只占 `globalThis.__ptmodPlus`。 |
 | DOM | 自有节点一律挂 `data-agy-ext-root="agy-powertools-mods-plus"`（Powertools 的 i18n 会自动跳过它）；类名前缀 `.ptmod-plus-*`；不观察、不修改 `[data-agy-powertools-root]`、`[data-agy-management-page]` 等 Powertools 节点。 |
 | CSS | 只读取宿主和 Powertools 的语义变量（`--background`、`--primary`、`--agy-fw-*`…）；永不改写宿主变量；主题类模块只能输出作用于自有节点的样式。 |
 | i18n | 本项目不做任何宿主界面翻译。模块自身文案走 Powertools 当前 `language` 设置（只读 `settings.json`）。 |
 | 快捷键 | 每个模块声明自己的按键；注册前检查 Powertools 是否已占用，冲突则不启用并在面板提示。 |
 | Hooks / MCP | 名字全部加 `ptmod-plus` 前缀；同一事件只挂一个入口脚本，由它分发给各模块。 |
 | 文件 | 不改 `app.asar`、`language_server` 二进制或任何客户端安装文件；不写 `agy-powertools/` 目录和它的 `plugin_data`。 |
-| 其他增强插件 | 启动时扫描 `~/.gemini/config/plugins/`，若发现 beautify、claude-style、context-dashboard、theme-pure 等与某模块重叠的插件处于启用状态，该模块自动停用并提示（思路取自 agy-beautify 的冲突检测）。 |
+| 其他增强插件 | 启动、切换模块和运行期间扫描 `~/.gemini/config/plugins/` 及已知 MCP 配置，若发现 beautify、claude-style、context-dashboard、theme-pure 等与某模块重叠的插件处于启用状态，该模块自动停用并提示（思路取自 agy-beautify 的冲突检测）。 |
 
 ## 3. 功能取舍总表
 

@@ -4,7 +4,7 @@
 // Wallpaper integration and theme palettes from those files are intentionally not ported.
 globalThis.__ptmodPlus.define('home-ripple', ctx => {
   const P = 'ptmod-plus-home-ripple';
-  const SKIP = '[data-agy-powertools-root],[data-agy-management-page]';
+  const SKIP = ctx.foreignSelector;
 
   // ── ripple-core.js ───────────────────────────────────────────────────────
   const RIPPLE = {

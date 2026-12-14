@@ -3,7 +3,7 @@ globalThis.__ptmodPlus.define('scroll-keeper', ctx => {
   const VIEWPORT_SEL = '[data-autoscroll-overlay-host] > [data-testid="autoscroll-viewport"]';
   const VIEWPORT_ANY = '[data-testid="autoscroll-viewport"]';
   const ANCHOR_SEL = '[data-step-index]';
-  const PT_SEL = '[data-agy-powertools-root], [data-agy-management-page]';
+  const PT_SEL = ctx.foreignSelector;
   const CID_RE = /^[A-Za-z0-9_-]{8,128}$/;
   const MAX_RECORDS = 500;
   const BOTTOM_PX = 72;
@@ -363,13 +363,6 @@ globalThis.__ptmodPlus.define('scroll-keeper', ctx => {
     if (dead) return;
     const now = Date.now();
     const target = elementOf(ev.target);
-    if (target?.closest(PT_SEL)) {
-      for (const st of states.values()) {
-        inputAt.set(st.panel, now);
-        endRestore(st);
-      }
-      return;
-    }
     let panel = target?.closest(PANEL_SEL) || null;
     if (ev.type === 'keydown' && !panel) {
       if (!SCROLL_KEYS.has(ev.key) || isEditable(target)) return;
@@ -380,6 +373,12 @@ globalThis.__ptmodPlus.define('scroll-keeper', ctx => {
     for (const st of states.values()) if (st.panel === panel) endRestore(st);
   }
 
+  ctx.onForeignInput(() => {
+    for (const st of states.values()) {
+      inputAt.set(st.panel, Date.now());
+      endRestore(st);
+    }
+  });
   const passiveCapture = { capture: true, passive: true };
   ctx.on(window, 'wheel', onInput, passiveCapture);
   ctx.on(window, 'touchstart', onInput, passiveCapture);

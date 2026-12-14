@@ -7,6 +7,8 @@
     try { prev.dispose(); } catch {}
   }
 
+  const excluded = '[data-agy-powertools-root],[data-agy-management-page],[data-agy-ext-root]:not([data-agy-ext-root="agy-powertools-mods-plus"])';
+  const foreignRoot = n => !!(n?.nodeType === 1 ? n : n?.parentElement)?.closest?.(excluded);
   const factories = new Map();
   const instances = new Map();
   const pending = new Map();
@@ -80,6 +82,8 @@
     const ctx = {
       id,
       pluginId: PLUGIN_ID,
+      foreignSelector: excluded,
+      isForeign: foreignRoot,
       get lang() { return lang; },
       options,
       t(dict) {
@@ -94,19 +98,26 @@
           'data-ptmod-plus': id,
           'data-ptmod-plus-slot': slot
         });
+        if (foreignRoot(before?.parentNode ? before : parent)) return node;
         if (before && before.parentNode) before.parentNode.insertBefore(node, before);
         else parent.append(node);
         track(() => node.remove());
         return node;
       },
       mark(node) {
+        if (foreignRoot(node)) return node;
+        const oldRoot = node.getAttribute('data-agy-ext-root');
+        const oldMark = node.getAttribute('data-ptmod-plus');
         node.setAttribute('data-agy-ext-root', PLUGIN_ID);
         node.setAttribute('data-ptmod-plus', id);
         track(() => {
+          if (node.getAttribute('data-agy-ext-root') !== PLUGIN_ID || node.getAttribute('data-ptmod-plus') !== id) return;
           if (ownNodes.has(node)) node.remove();
           else {
-            node.removeAttribute('data-agy-ext-root');
-            node.removeAttribute('data-ptmod-plus');
+            if (oldRoot === null) node.removeAttribute('data-agy-ext-root');
+            else node.setAttribute('data-agy-ext-root', oldRoot);
+            if (oldMark === null) node.removeAttribute('data-ptmod-plus');
+            else node.setAttribute('data-ptmod-plus', oldMark);
           }
         });
         return node;
@@ -119,12 +130,25 @@
         return node;
       },
       on(target, type, fn, opts) {
-        target.addEventListener(type, fn, opts);
-        track(() => target.removeEventListener(type, fn, opts));
+        if (foreignRoot(target)) return;
+        const listener = function(event) {
+          if (!foreignRoot(event.target)) return fn.call(this, event);
+        };
+        target.addEventListener(type, listener, opts);
+        track(() => target.removeEventListener(type, listener, opts));
+      },
+      // Let restoring modules yield to another plugin without exposing its event or DOM.
+      onForeignInput(fn) {
+        const opts = { capture: true, passive: true };
+        const listener = ev => { if (foreignRoot(ev.target)) fn(); };
+        for (const type of ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown']) {
+          window.addEventListener(type, listener, opts);
+          track(() => window.removeEventListener(type, listener, opts));
+        }
       },
       observe(target, fn, opts = { childList: true, subtree: true }) {
         const mo = new MutationObserver(records => {
-          const isOwn = n => n instanceof Element && !!n.closest?.('[data-ptmod-plus]');
+          const isOwn = n => foreignRoot(n) || (n instanceof Element && !!n.closest?.('[data-ptmod-plus]'));
           const foreign = records.filter(r => {
             if (isOwn(r.target)) return false;
             if (r.type !== 'childList') return true;
@@ -133,7 +157,7 @@
           });
           if (foreign.length) fn(foreign);
         });
-        mo.observe(target, opts);
+        if (!foreignRoot(target)) mo.observe(target, opts);
         track(() => mo.disconnect());
         return mo;
       },
@@ -266,7 +290,7 @@
       for (const p of pending.values()) clearTimeout(p.timer);
       pending.clear();
       eventHandlers.clear();
-      document.querySelectorAll('[data-ptmod-plus],[data-ptmod-plus-style]').forEach(n => n.remove());
+      document.querySelectorAll('[data-ptmod-plus],[data-ptmod-plus-style]').forEach(n => { if (ownNodes.has(n)) n.remove(); });
       if (globalThis.__ptmodPlus === api) delete globalThis.__ptmodPlus;
     }
   };

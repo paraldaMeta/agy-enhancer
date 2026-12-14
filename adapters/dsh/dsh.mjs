@@ -555,7 +555,7 @@ export function createTranslator({ emit, model, secrets = [] }) {
   };
 }
 
-export function probeVersion(detected, { spawnImpl = spawn, timeoutMs = 2000, env = process.env, platform = process.platform } = {}) {
+export function probeVersion(detected, { spawnImpl = spawn, timeoutMs = 3000, env = process.env, platform = process.platform } = {}) {
   if (detected.mode === 'electron-direct') return Promise.resolve({ ok: true, version: detected.version });
   const isCmd = platform === 'win32' && /\.(cmd|bat)$/i.test(detected.binPath);
   const [cmd, args] = isCmd ? [env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', detected.binPath, '--version']] : [detected.binPath, ['--version']];
@@ -568,12 +568,14 @@ export function probeVersion(detected, { spawnImpl = spawn, timeoutMs = 2000, en
       done({ ok: false, error: err.message });
       return;
     }
-    const timer = setTimeout(() => { try { child.kill('SIGKILL'); } catch {} done({ ok: true, version: '' }); }, timeoutMs);
+    const timer = setTimeout(() => { try { child.kill('SIGKILL'); } catch {} done({ ok: false, error: 'version probe timed out' }); }, timeoutMs);
     child.stdout?.setEncoding('utf8').on('data', d => { out += d; });
     child.once('error', err => { clearTimeout(timer); done({ ok: false, error: err.message }); });
-    child.once('close', () => {
+    child.once('close', code => {
       clearTimeout(timer);
-      done({ ok: true, version: (out.trim().split(/\r?\n/)[0] || '').replace(/^dsh\s*/i, '').slice(0, 40) });
+      const version = (out.trim().split(/\r?\n/)[0] || '').replace(/^dsh\s*/i, '').slice(0, 40);
+      if (code !== 0 || !version) return done({ ok: false, error: 'version probe returned no usable version' });
+      done({ ok: true, version });
     });
   });
 }

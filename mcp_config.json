@@ -3,25 +3,7 @@
     "ptmod-plus": {
       "command": "node",
       "args": ["./scripts/mcp.mjs"],
-      "env": {
-        "NODE_USE_ENV_PROXY": "0"
-      }
-    },
-    "fast": {
-      "command": "node",
-      "args": ["./scripts/fast-mcp.mjs"],
-      "tools": {
-        "batch_search": { "eager": true },
-        "apply_edits": { "eager": true },
-        "read_slices": { "eager": true },
-        "quick_outline": { "eager": true },
-        "run_checks": { "eager": true }
-      }
-    },
-    "dart-context": {
-      "command": "node",
-      "args": ["./scripts/dart-context-mcp.mjs"],
-      "timeoutSeconds": 310
+      "env": { "NODE_USE_ENV_PROXY": "0" }
     }
   }
 }

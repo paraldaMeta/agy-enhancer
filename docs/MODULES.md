@@ -15,7 +15,8 @@
   "hookEvents": ["PreInvocation", "Stop"],    // 需要 hook 入口
   "keys": ["Escape Escape"],                    // 声明占用的快捷键
   "conflictsWith": ["agy-ui-toolkit"],          // 这些插件启用时本模块自动挂起
-  "powertoolsKeys": ["scrollMemory"],           // Powertools 的 settings.json 出现这些键时自动挂起
+  "powertoolsKeys": ["scrollMemory"],           // 检查 Powertools 已启用的原生功能
+  "exclusiveWith": [],                         // 与其他内部模块互斥，启用时原子关闭另一项
   "platforms": ["darwin", "win32"],             // 可选
   "options": {
     "thresholdK": { "type": "number", "default": 180, "min": 50, "max": 2000, "label": { "zh-CN": "阈值 (K tokens)", "en": "Threshold (K tokens)" } },
@@ -51,6 +52,7 @@ globalThis.__ptmodPlus.define('<id>', ctx => {
 - 类名一律 `ptmod-plus-<id>-*`；不写任何宿主 CSS 变量（`--background`、`--primary`、`--vscode-*`、`--agy-*`…），只读取。
 - 不碰 Powertools 的节点（`[data-agy-powertools-root]`、`[data-agy-management-page]`、`[data-agy-ext-root="agy-powertools"]`）和全局（`__agy*`）。
 - 不翻译宿主界面文字。
+- 查询宿主元素时用 `ctx.isForeign(node)` 或 `ctx.foreignSelector` 排除其他插件。需要让出滚动控制时用 `ctx.onForeignInput(fn)`，回调不接收其他插件的原始事件。
 - 页面里没有 Node API；需要文件、进程、网络时走 `ctx.call` → `api.mjs`。
 - 选择器优先用 `data-testid` 等稳定属性；找不到锚点时安静地什么都不做，不要抛错。
 
@@ -68,7 +70,7 @@ export default function createApi(ctx) {
 }
 ```
 
-模块启用时调用 `start`，关闭或被挂起时调用 `stop`；后台定时器、子进程、网络连接都必须在 `stop` 里释放。
+模块启用时才加载 API 并调用 `start`。关闭或被挂起时先调用可选的 `deactivate` 交还共享资源，再调用 `stop` 清理后台任务。整个 sidecar 正常退出时只调用 `stop`。
 
 ## hook.mjs —— Antigravity hooks
 
@@ -81,7 +83,7 @@ export default async function handle(ctx) {
 }
 ```
 
-一次 hook 调用里所有模块共享 8 秒预算，超时的模块结果被丢弃。
+安装器和 sidecar 按有效模块生成 `hooks.json`，默认内容为 `{}`。宿主须重新读取清单才能加载新增事件。分发器使用 Worker 隔离订阅者，整次调用共享 8 秒预算。同步子进程的超时不得超过 `ctx.deadline - Date.now()`。
 
 ## mcp.mjs —— MCP 工具
 
@@ -91,7 +93,7 @@ export default function tools(ctx) {
 }
 ```
 
-工具名会被加前缀成 `<id 下划线化>__<name>`，全部挂在唯一的 `ptmod-plus` MCP server 下。MCP 进程里没有 CDP。
+工具名会被加前缀成 `<id 下划线化>__<name>`，全部挂在唯一的 `ptmod-plus` MCP server 下。MCP 进程里没有 CDP。内置 Fast 与 Dart 使用私有管道，按需启动。`tools/list` 和 `tools/call` 都会重读开关与冲突状态，变更时发送 `notifications/tools/list_changed`。
 
 ## panel.js —— sidecar 面板里的专属视图
 
@@ -101,6 +103,8 @@ window.PlusPanels.register('<id>', (host, api) => {
   host.append(api.el('h3', { text: api.t({ 'zh-CN': '…', en: '…' }) }));
 });
 ```
+
+面板通过普通脚本加载，使用 `window.PlusPanels.register` 注册。路由必须以 `/` 开头。
 
 ## 测试
 

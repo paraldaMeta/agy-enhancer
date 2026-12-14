@@ -1,7 +1,7 @@
 {
   "name": "agy-powertools-mods-plus",
   "displayName": "Agy Enhancer",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": "oscar",
   "license": "MIT",
   "description": "Companion pack for Agy Powertools: auto-compact, scroll memory, rewind, guardrails, request logs, session audit, project icons, prompt library, model manager, IM remote control and more. Adds only features Powertools lacks and never touches Powertools files.",

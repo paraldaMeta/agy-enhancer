@@ -6,7 +6,7 @@ globalThis.__ptmodPlus.define('prompt-library', ctx => {
   const EDITOR = '[contenteditable="true"][data-lexical-editor="true"]';
   const MODE = '[data-testid="permissions-selector-trigger"]';
   const FOOTER_LEFT = '.agy-composer-footer > div:first-child';
-  const PT = '[data-agy-powertools-root],[data-agy-management-page],[data-agy-ext-root="agy-powertools"]';
+  const PT = ctx.foreignSelector;
   const ICONS = {
     bulb: 'M8 2a4.6 4.6 0 0 0-4.6 4.6c0 1.5.7 2.6 1.7 3.7.6.6.9 1.1 1 1.8h3.8c.1-.7.4-1.2 1-1.8 1-1.1 1.7-2.2 1.7-3.7A4.6 4.6 0 0 0 8 2ZM6.6 14h2.8',
     edit: 'm2.5 13.5.8-3.4 7.4-7.4a1.84 1.84 0 0 1 2.6 2.6l-7.4 7.4-3.4.8Zm6.8-9.4 2.6 2.6',

@@ -23,7 +23,7 @@ globalThis.__ptmodPlus.define('model-manager', ctx => {
   const EFFORT_OPT = 'model-selector-effort-option';
   const ORCH_EFFORT_OPT = 'orchestrator-picker-effort';
   const MASTER_ROW = '[data-testid=orchestrator-picker-row]';
-  const FOREIGN = '[data-agy-powertools-root],[data-agy-management-page],[data-agy-ext-root="agy-powertools"]';
+  const FOREIGN = ctx.foreignSelector;
   const EFFORT_RE = /^[a-z][a-z0-9_-]{0,31}$/;
   const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   const isMac = /mac/i.test(navigator.userAgentData?.platform || navigator.platform || '');
@@ -1016,6 +1016,10 @@ ${HEADER}:has(> .${P}-head){display:flex;align-items:center;gap:12px}
     void selectByName(name);
   }, true);
 
+  ctx.onEvent('reserved', next => {
+    reserved = new Set(Array.isArray(next) ? next : []);
+    schedule();
+  });
   ctx.onEvent('prefs', next => {
     if (next && typeof next === 'object' && next.models) {
       prefs = next;

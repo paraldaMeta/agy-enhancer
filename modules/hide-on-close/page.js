@@ -2,6 +2,7 @@ globalThis.__ptmodPlus.define('hide-on-close', ctx => {
   const isMac = /mac/i.test(navigator.userAgentData?.platform || navigator.platform || navigator.userAgent || '');
   let allowUnloadUntil = 0;
   let lastHideAt = 0;
+  let active = true;
 
   const allowsRealUnload = ev => {
     const key = String(ev.key || '').toLowerCase();
@@ -20,14 +21,14 @@ globalThis.__ptmodPlus.define('hide-on-close', ctx => {
     });
   };
 
-  const shouldIntercept = () => Date.now() >= allowUnloadUntil && !document.hidden;
+  const shouldIntercept = () => active && Date.now() >= allowUnloadUntil && !document.hidden;
 
   ctx.on(window, 'keydown', ev => {
     if (allowsRealUnload(ev)) allowUnloadUntil = Date.now() + 3000;
   }, true);
 
   ctx.on(window, 'beforeunload', ev => {
-    if (!shouldIntercept()) return;
+    if (ev.defaultPrevented || !shouldIntercept()) return;
     ev.preventDefault();
     ev.returnValue = false;
     ctx.after(0, hide);
@@ -35,17 +36,23 @@ globalThis.__ptmodPlus.define('hide-on-close', ctx => {
 
   const native = globalThis.electronNative;
   const desc = native && Object.getOwnPropertyDescriptor(native, 'close');
-  if (native && typeof native.close === 'function' && !(desc && desc.writable === false && desc.configurable === false)) {
+  if (native && typeof native.close === 'function') {
     const original = native.close;
-    native.close = function ptmodPlusHideOnClose(...args) {
+    const intercept = function ptmodPlusHideOnClose(...args) {
       if (shouldIntercept()) {
         hide();
         return Promise.resolve();
       }
       return original.apply(this, args);
     };
+    if (desc && !desc.writable) return;
+    if (!Reflect.set(native, 'close', intercept)) return;
     ctx.cleanup(() => {
-      if (native.close !== original) native.close = original;
+      active = false;
+      // A later wrapper may still call us. Become a pass-through and leave it in place.
+      if (native.close !== intercept) return;
+      if (desc) Object.defineProperty(native, 'close', desc);
+      else delete native.close;
     });
   }
 });

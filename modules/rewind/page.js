@@ -6,8 +6,8 @@ globalThis.__ptmodPlus.define('rewind', ctx => {
   const EDITOR_SEL = `${BOX_SEL} [contenteditable="true"]`;
   const PANEL_SEL = '[data-testid="conversation-view"]';
   const STEP_SEL = '[data-testid="user-input-step"]';
-  const SUBAGENT_SEL = '[data-testid="subagent-tab-conversation"], [data-testid="subagent-tab-composer"]';
-  const PT_ROOT_SEL = '[data-agy-powertools-root], [data-agy-management-page]';
+  const SUBAGENT_SEL = '[data-testid="subagent-tab-conversation"], [data-testid="subagent-tab-composer"],' + ctx.foreignSelector;
+  const PT_ROOT_SEL = ctx.foreignSelector;
   const OVERLAY_SEL = [
     '[role="dialog"]', '[role="alertdialog"]', '[role="menu"]', '[role="listbox"]',
     '[data-radix-popper-content-wrapper]',
@@ -314,9 +314,9 @@ globalThis.__ptmodPlus.define('rewind', ctx => {
 
   function findComposerEditor(box) {
     const inBox = box?.querySelector?.('[contenteditable="true"]');
-    if (inBox) return inBox;
+    if (inBox && !ctx.isForeign(inBox)) return inBox;
     const eds = [...document.querySelectorAll(EDITOR_SEL)];
-    return eds.find(ed => !ed.closest(SUBAGENT_SEL)) || eds[0] || null;
+    return eds.find(ed => !ed.closest(SUBAGENT_SEL)) || null;
   }
 
   const isLexical = ed => {

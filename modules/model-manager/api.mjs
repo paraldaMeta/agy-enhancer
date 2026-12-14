@@ -2,8 +2,6 @@ import { readPowertoolsState } from '../../lib/powertools.mjs';
 import { createStore, SHORTCUT_RE } from './prefs.mjs';
 
 // Powertools hotkeys that could collide with a Ctrl+Alt+<letter> model chord.
-const POWERTOOLS_HOTKEY_KEYS = ['betaPromptEnhanceHotkey'];
-
 export function normalizeChord(raw) {
   const parts = String(raw || '').split('+').map(s => s.trim().toLowerCase()).filter(Boolean);
   const mods = new Set(parts.slice(0, -1).map(p => (p === 'control' ? 'ctrl' : p === 'option' ? 'alt' : p)));
@@ -14,11 +12,11 @@ export function normalizeChord(raw) {
 
 export function reservedChords(readState = readPowertoolsState) {
   let settings = {};
-  try { settings = readState().settings || {}; } catch {}
-  return POWERTOOLS_HOTKEY_KEYS.map(k => normalizeChord(settings[k])).filter(c => c && SHORTCUT_RE.test(c));
+  try { const pt = readState(); if (pt.enabled !== false) settings = pt.settings || {}; } catch {}
+  return Object.keys(settings).filter(k => /hotkey|shortcut/i.test(k)).map(k => normalizeChord(settings[k])).filter(c => c && SHORTCUT_RE.test(c));
 }
 
-export default function createApi(ctx, { readState = readPowertoolsState } = {}) {
+export default function createApi(ctx, { readState = ctx.powertools || readPowertoolsState } = {}) {
   const store = createStore(ctx.dataDir);
 
   const update = async change => {
@@ -30,6 +28,7 @@ export default function createApi(ctx, { readState = readPowertoolsState } = {})
   };
 
   return {
+    onOptions() { return ctx.emit?.('reserved', reservedChords(readState)); },
     rpc: {
       async load() {
         return { prefs: store.reload(), reserved: reservedChords(readState) };

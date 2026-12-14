@@ -2,7 +2,8 @@ import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { syncRegistrations } from '../../lib/registration.mjs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createSupervisor } from '../../lib/cdp/supervisor.mjs';
 import { createCore, importSurface } from '../../lib/core.mjs';
 
@@ -62,11 +63,23 @@ export async function createPlusServer({ core = createCore({ log: (...a) => proc
     process.env.ANTIGRAVITY_SIDECAR_UI_TOKEN = authToken;
   }
   const apis = new Map();
-  const running = new Set();
+  const errors = new Map();
   let supervisor = null;
-
-  for (const mod of core.modules) {
-    if (!mod.surfaces.api) continue;
+  let lastKey;
+  let chain = Promise.resolve();
+  const config = () => {
+    const cfg = core.effectiveConfig();
+    for (const id of errors.keys()) if (cfg.modules[id]) cfg.modules[id].enabled = false;
+    return cfg;
+  };
+  function describe(mod) {
+    const state = publicModule(mod, core);
+    const error = errors.get(mod.id);
+    const mounted = supervisor?.status().windows.some(w => w.modules.includes(mod.id));
+    return { ...state, effective: state.effective && !error, error,
+      status: error ? 'failed' : !state.effective ? 'off' : mod.surfaces.page ? (mounted ? 'running' : 'waiting') : 'enabled' };
+  }
+  async function load(mod) {
     const factory = await importSurface(mod, 'api');
     const ctx = {
       ...core.baseCtx(mod),
@@ -77,48 +90,72 @@ export async function createPlusServer({ core = createCore({ log: (...a) => proc
         status: () => supervisor?.status() || null
       }
     };
-    apis.set(mod.id, { mod, api: (await factory(ctx)) || {} });
+    const api = (await factory(ctx)) || {};
+    try {
+      await api.start?.();
+      apis.set(mod.id, { mod, api });
+    } catch (err) {
+      try { await api.stop?.(); } catch {}
+      throw err;
+    }
   }
-
-  const reconcile = async () => {
+  async function reconcile(force) {
+    core.refreshDiagnosis();
     const cfg = core.effectiveConfig();
+    const key = JSON.stringify([cfg, core.diagnosis().powertools.hotkeys]);
+    if (!force && key === lastKey && !errors.size) return;
+    errors.clear();
+    // Deactivate the previous owner of a shared resource before starting its replacement.
     for (const [id, { api }] of apis) {
-      const want = cfg.modules[id].enabled;
-      if (want && !running.has(id)) {
-        running.add(id);
-        try { await api.start?.(); } catch (err) { process.stderr.write(`[${id}] start failed: ${err.message}\n`); }
-      } else if (!want && running.has(id)) {
-        running.delete(id);
-        try { await api.stop?.(); } catch {}
-      } else if (want) {
-        try { api.onOptions?.(cfg.modules[id].options); } catch {}
+      if (cfg.modules[id].enabled) continue;
+      try {
+        await api.deactivate?.();
+        await api.stop?.();
+        apis.delete(id);
+      } catch (err) {
+        errors.set(id, err.message);
+        lastKey = undefined;
+        throw err;
       }
     }
-    await supervisor?.refresh();
-  };
-
-  const rpc = async (moduleId, method, payload, meta) => {
-    if (!core.effectiveConfig().modules[moduleId]?.enabled) throw new Error('module disabled');
-    const fn = apis.get(moduleId)?.api?.rpc?.[method];
-    if (typeof fn !== 'function') throw new Error(`unknown rpc ${moduleId}.${method}`);
-    return fn(payload, meta);
-  };
-
-  if (startCdp) {
-    supervisor = createSupervisor({ dataDir: core.dir, modules: core.modules, getConfig: core.effectiveConfig, rpc, log: m => process.stderr.write(`[cdp] ${m}\n`) });
-    supervisor.start();
-  }
-  await reconcile();
-
-  let lastKey = JSON.stringify(core.effectiveConfig());
-  const poll = setInterval(() => {
-    core.refreshDiagnosis();
-    const key = JSON.stringify(core.effectiveConfig());
-    if (key !== lastKey) {
-      lastKey = key;
-      void reconcile();
+    for (const mod of core.modules) {
+      const next = cfg.modules[mod.id];
+      if (!mod.surfaces.api || !next.enabled) continue;
+      try {
+        if (!apis.has(mod.id)) await load(mod);
+        else await apis.get(mod.id).api.onOptions?.(next.options);
+      } catch (err) {
+        try { await apis.get(mod.id)?.api.stop?.(); } catch {}
+        apis.delete(mod.id);
+        errors.set(mod.id, err.message);
+      }
     }
-  }, 30000);
+    syncRegistrations(core, undefined, config());
+    lastKey = key;
+    await supervisor?.refresh();
+  }
+  function refresh(force = false) {
+    const op = chain.then(() => reconcile(force));
+    chain = op.catch(err => { lastKey = undefined; console.error('[ptmod-plus]', err.message); });
+    return op;
+  }
+  const rpc = async (moduleId, method, payload, meta) => {
+    if (!config().modules[moduleId]?.enabled) throw new Error('module disabled');
+    const routes = apis.get(moduleId)?.api?.rpc;
+    if (!routes || !Object.hasOwn(routes, method) || typeof routes[method] !== 'function') throw new Error('unknown rpc');
+    return routes[method](payload, meta);
+  };
+  await refresh(true).catch(() => {});
+  if (startCdp) {
+    supervisor = createSupervisor({ dataDir: core.dir, modules: core.modules, getConfig: config, rpc,
+      log: m => process.stderr.write('[cdp] ' + m + '\n') });
+    void supervisor.start();
+  }
+  const poll = setInterval(() => {
+    if (Object.values(core.settings.get().modules).some(m => m.enabled) || !lastKey) {
+      void refresh().catch(() => {});
+    }
+  }, 5000);
   poll.unref();
 
   const handler = async (req, res) => {
@@ -139,34 +176,33 @@ export async function createPlusServer({ core = createCore({ log: (...a) => proc
       if (!tokenOk(req, url, authToken)) return send(res, 401, { ok: false, error: 'unauthorized' });
 
       if (req.method === 'GET' && path === '/api/state') {
+        await refresh();
         return send(res, 200, {
           ok: true,
           lang: core.lang(),
-          modules: core.modules.map(m => publicModule(m, core)),
+          modules: core.modules.map(describe),
           diagnosis: core.diagnosis(),
           cdp: supervisor?.status() || null
         });
       }
       if (req.method === 'POST' && path === '/api/doctor') {
-        core.refreshDiagnosis();
-        lastKey = JSON.stringify(core.effectiveConfig());
-        await reconcile();
+        await refresh(true);
         return send(res, 200, { ok: true, diagnosis: core.diagnosis() });
       }
       const modMatch = path.match(/^\/api\/modules\/([a-z][a-z0-9-]{1,31})$/);
       if (req.method === 'POST' && modMatch) {
         const body = await readBody(req);
+        core.settings.reload();
         core.settings.update(modMatch[1], { enabled: body.enabled, options: body.options });
-        core.refreshDiagnosis();
-        lastKey = JSON.stringify(core.effectiveConfig());
-        await reconcile();
+        await refresh(true);
         const mod = core.modules.find(m => m.id === modMatch[1]);
-        return send(res, 200, { ok: true, module: publicModule(mod, core) });
+        return send(res, 200, { ok: true, module: describe(mod) });
       }
       const routeMatch = path.match(/^\/api\/m\/([a-z][a-z0-9-]{1,31})(\/.*)?$/);
       if (routeMatch) {
         const [, id, sub = '/'] = routeMatch;
-        if (!core.effectiveConfig().modules[id]?.enabled) return send(res, 409, { ok: false, error: 'module disabled' });
+        await refresh();
+        if (!config().modules[id]?.enabled) return send(res, 409, { ok: false, error: 'module disabled' });
         const routes = apis.get(id)?.api?.routes || {};
         const fn = routes[`${req.method} ${sub}`];
         if (typeof fn !== 'function') return send(res, 404, { ok: false });
@@ -194,19 +230,22 @@ export async function createPlusServer({ core = createCore({ log: (...a) => proc
     handler,
     token: authToken,
     apis,
+    describe,
+    refresh,
     supervisor,
     async close() {
       clearInterval(poll);
-      for (const id of running) {
+      await chain;
+      for (const id of apis.keys()) {
         try { await apis.get(id).api.stop?.(); } catch {}
       }
-      running.clear();
+      apis.clear();
       await supervisor?.stop();
     }
   };
 }
 
-const isMain = process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href;
+const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
   const plus = await createPlusServer();
   const port = Number(process.env.ANTIGRAVITY_SIDECAR_WEB_PORT || process.env.PTMOD_PLUS_SIDECAR_PORT || 0);

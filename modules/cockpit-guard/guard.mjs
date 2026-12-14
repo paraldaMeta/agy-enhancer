@@ -165,18 +165,23 @@ function gitEnv(extra = {}) {
   };
 }
 
-export function createGit({ hooksDir, execFn = execFileSync, timeoutMs = GIT_TIMEOUT_MS } = {}) {
+export function createGit({ hooksDir, execFn = execFileSync, timeoutMs = GIT_TIMEOUT_MS, deadline = Infinity, clock = Date.now } = {}) {
   const pre = ['-c', 'commit.gpgSign=false', '-c', 'core.quotePath=false'];
   if (hooksDir) pre.push('-c', `core.hooksPath=${hooksDir}`);
-  return (cwd, args, extraEnv) => String(execFn('git', [...pre, ...args], {
-    cwd,
-    encoding: 'utf8',
-    timeout: timeoutMs,
-    windowsHide: true,
-    maxBuffer: 8 * 1024 * 1024,
-    stdio: ['ignore', 'pipe', 'ignore'],
-    env: gitEnv(extraEnv)
-  }) || '').trim();
+  return (cwd, args, extraEnv) => {
+    const left = Math.min(timeoutMs, deadline - clock());
+    if (left <= 0) throw new Error('Git deadline exceeded');
+    return String(execFn('git', [...pre, ...args], {
+      cwd,
+      encoding: 'utf8',
+      timeout: left,
+      killSignal: 'SIGKILL',
+      windowsHide: true,
+      maxBuffer: 8 * 1024 * 1024,
+      stdio: ['ignore', 'pipe', 'ignore'],
+      env: gitEnv(extraEnv)
+    }) || '').trim();
+  };
 }
 
 const tryGit = (git, cwd, args, env) => {
@@ -226,14 +231,14 @@ export function pruneCheckpoints(items, max, git) {
   return keep;
 }
 
-export function createShadowCheckpoint(cwd, meta = {}, { dataDir, execFn, now = Date.now(), includeUntracked = true, maxCheckpoints = 40, clock = Date.now } = {}) {
+export function createShadowCheckpoint(cwd, meta = {}, { dataDir, execFn, now = Date.now(), includeUntracked = true, maxCheckpoints = 40, clock = Date.now, deadline = Infinity } = {}) {
   const target = String(cwd || '').trim();
   if (!target || !dataDir || !isAbsolute(target) || !existsSync(target)) return null;
-  const started = clock();
-  const overBudget = () => clock() - started > CHECKPOINT_BUDGET_MS;
+  const until = Math.min(deadline, clock() + CHECKPOINT_BUDGET_MS);
+  const overBudget = () => clock() >= until;
   const hooksDir = join(dataDir, 'empty-hooks');
   try { mkdirSync(hooksDir, { recursive: true }); } catch {}
-  const git = createGit({ hooksDir, execFn });
+  const git = createGit({ hooksDir, execFn, clock, deadline: until });
 
   const repoRoot = tryGit(git, target, ['rev-parse', '--show-toplevel']);
   if (!repoRoot || !existsSync(repoRoot)) return null;

@@ -8,5 +8,6 @@
     "en": "Bundles daoif/tokless agent skills (code skeleton + token audit). Guidance only — no PreToolUse guard hooks."
   },
   "source": [{ "repo": "https://github.com/daoif/tokless", "license": "MIT", "files": ["skills/", "rules/"] }],
+  "conflictsWith": ["tokless"],
   "surfaces": { "panel": "panel.js" }
 }

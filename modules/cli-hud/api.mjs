@@ -1,14 +1,13 @@
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { findNode } from '../cli-statusline/api.mjs';
-import { createLifecycle } from '../cli-statusline/lifecycle.mjs';
+import { createLifecycle, findNode, nodeOverride } from '../../lib/cli.mjs';
 
 const SCRIPT = join(fileURLToPath(new URL('../../vendors/agy-hud/dist/agy-hud.js', import.meta.url)));
 
 export default function createApi(ctx, deps = {}) {
   const lc = createLifecycle({
-    home: deps.home || homedir(),
+    home: deps.home || ctx.home || homedir(),
     dataDir: join(ctx.dataDir, 'cli-hud'),
     script: SCRIPT,
     resolveNode: deps.resolveNode || (() => findNode()),
@@ -18,9 +17,10 @@ export default function createApi(ctx, deps = {}) {
   });
 
   return {
+    deactivate: () => lc.uninstall(),
     routes: {
       'GET /status': async () => lc.status({}),
-      'POST /install': async ({ body }) => lc.install({ force: body?.force === true, options: {}, node: body?.node }),
+      'POST /install': async ({ body }) => lc.install({ force: body?.force === true, options: {}, node: nodeOverride(body?.node) }),
       'POST /uninstall': async () => lc.uninstall()
     }
   };

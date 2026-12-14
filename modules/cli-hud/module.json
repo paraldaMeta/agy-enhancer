@@ -9,5 +9,6 @@
   },
   "source": [{ "repo": "https://github.com/franksde/agy-hud", "license": "MIT", "files": ["dist/agy-hud.js"] }],
   "surfaces": { "api": "api.mjs", "panel": "panel.js" },
-  "conflictsWith": ["agy-hud", "cli-statusline"]
+  "conflictsWith": ["agy-hud", "antigravity-pulse"],
+  "exclusiveWith": ["cli-statusline"]
 }

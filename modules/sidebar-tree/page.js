@@ -4,7 +4,7 @@ globalThis.__ptmodPlus.define('sidebar-tree', ctx => {
   const P = 'ptmod-plus-sidebar-tree';
   const ROLE = 'data-ptmod-plus-sidebar-tree';
   const PINNED = 'data-ptmod-plus-sidebar-tree-pinned';
-  const PT_NODES = '[data-agy-powertools-root],[data-agy-management-page],.pt-run-group';
+  const PT_NODES = ctx.foreignSelector + ',.pt-run-group';
   const FOREIGN = PT_NODES + ',[data-ptmod-plus]';
   const CHAT_ROW = '.agy-sidebar-row,[data-testid="conversation-row-sidebar"],[data-sidebar-row-id]';
   const PIN_OUTLINE = 'm640-480 80 80v80H520v240l-40 40-40-40v-240H240v-80l80-80v-280h-40v-80h400v80h-40v280Zm-286 80h252l-46-46v-314H400v314l-46 46Zm126 0Z';

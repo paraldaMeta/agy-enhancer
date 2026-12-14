@@ -1,6 +1,6 @@
 # Agy Enhancer
 
-> Google Antigravity 2.0 桌面端（agy）的增强合集。把社区里 13 个 agy 增强项目的精华整合成一个插件，**去掉重复功能、避免互相冲突**，并与 [Agy Powertools](https://github.com/WhiteBr1ck/agy-powertools) 并排运行。
+> Google Antigravity 2.0 桌面端（agy）的增强合集。整合社区增强功能，按模块检测已知冲突，可与 [Agy Powertools](https://github.com/WhiteBr1ck/agy-powertools) 并排运行。
 
 [English](#english) · [功能](#功能) · [安装](#安装) · [如何做到不冲突](#如何做到不冲突) · [致谢](#致谢)
 
@@ -18,7 +18,7 @@ Agy Enhancer 的做法是：
 
 ## 功能
 
-16 个模块，全部默认关闭，在侧栏「Agy Enhancer」面板中逐个开启。
+20 个可选模块默认全部关闭，在侧栏「Agy Enhancer」面板中逐个开启。DeepSeek Harness 另走 Powertools 的适配器协议。
 
 ### 第一批：对话效率
 
@@ -66,9 +66,19 @@ cd agy-enhancer
 npm run install:local     # 复制到 ~/.gemini/config/plugins/ 并启用
 ```
 
-重启 Antigravity，打开侧栏的「Agy Enhancer」面板，按需开启模块。
+下次启动 Antigravity 后，打开侧栏的「Agy Enhancer」面板，按需开启模块。Enhancer 不会启动或重启客户端。Powertools 的 macOS 冷启动自动重启设置仍由 Powertools 管理。
 
-卸载：
+### 从 0.1 升级到 0.2
+
+已启用的用户可以在更新源码后运行 `node scripts/install.mjs --no-enable`，只更新安装文件，保留宿主配置和模块开关。安装器会在插件目录外准备并校验新文件，替换失败时回滚。普通安装与卸载会先检查宿主配置，格式错误或检测到并发修改时停止写入。
+
+- 宿主只注册 `ptmod-plus`。原 Fast 和 Dart 工具现有 `fast_batch__` 和 `dart_context__` 前缀。已保存的工具引用需要改用新名称。
+- Dart 需要带 SQLite FTS5 的 Node.js。启用时先验证当前运行时，再检查环境变量 `PTMOD_PLUS_DART_NODE` 指定的绝对路径和用户目录下的 `.local/bin/node`。都不兼容时只挂起 Dart。
+- 模块开关会更新工具清单，调用前会再次检查冲突。客户端若缓存旧清单，请在方便时重新加载插件。Fast 会话快照、编码护栏、自动压缩的 Hook 和 Tokless 技能也需等宿主重新读取注册文件。
+- 默认没有活动 Hook、Tokless 技能或页面连接。侧栏面板和统一 MCP 入口仍可被宿主启动。在面板中，「已启用」表示配置生效，页面模块只有挂载成功才显示「运行中」。
+- CLI HUD 和 CLI 状态栏共用 `statusLine`。切换时会停用上一项，安装新命令仍须在相应面板点「安装 / 更新」。关闭或卸载时只还原属于本插件的命令，保留后来改用的第三方命令。
+
+### 卸载
 
 ```bash
 npm run uninstall:local            # 移除插件，保留你的设置和数据
@@ -81,25 +91,25 @@ node scripts/uninstall.mjs --purge # 连数据一起删除
 
 | 规则 | 做法 |
 | --- | --- |
-| 不重复 Powertools | 每个模块声明对应的 Powertools 设置项；Powertools 已有同类功能时自动挂起 |
+| Powertools | 按模块检查已声明的原生设置。遇到已启用的重叠功能时自动挂起 |
 | 不和其他插件打架 | 检测到 agy-beautify、agy-claude-style、context-monitor 等同类插件启用时，自动挂起重叠的模块，面板中说明原因 |
 | 不改客户端 | 不修改 `app.asar` 和任何二进制；不写入 Powertools 的文件 |
 | 不污染页面 | 只通过 CDP `Runtime.evaluate` 注入；所有节点、类名带 `ptmod-plus-` 前缀；不改宿主 CSS 变量；不做界面翻译（交给 Powertools） |
-| 关掉就干净 | 每个模块关闭后零残留，由测试保证 |
-| 快捷键不撞车 | 启动时比对 Powertools 和其他模块的快捷键，冲突即提示 |
+| 页面与进程 | 关闭最后一个页面模块或失去实例锁后断开 CDP。独立 agy-fast、agy-dart 或已知同类 MCP 启用时暂停内置批量与上下文工具 |
+| 快捷键不撞车 | 比对 Powertools 和其他模块的快捷键，模型管理会跳过已被 Powertools 占用的组合 |
 
-面板里的「冲突医生」可随时重新扫描。
+面板里的「冲突医生」可随时重新扫描。识别范围取决于插件清单、宿主启用状态、已知 MCP 名称与路径和模块声明。自定义别名或未知插件可能需要手动排查。
 
 ## 开发
 
 ```bash
-npm install
-npm test        # 184 个测试：框架、各模块（jsdom）、合规扫描
+npm ci
+npm test        # 框架、模块、真实安装包入口、冲突与卸载回归测试
 ```
 
 目录：`lib/` 框架、`page/runtime.js` 页面运行时、`modules/<id>/` 各模块、`sidecars/plus/` 面板服务、`adapters/dsh/` 子代理适配器。模块编写规范见 [docs/MODULES.md](docs/MODULES.md)，整合思路见 [docs/INTEGRATION_PLAN.md](docs/INTEGRATION_PLAN.md)。
 
-> 目前为 0.1.0 预览版：所有模块都有自动化测试，但依赖的部分原生界面选择器尚未在每个 Antigravity 版本上实机验证。遇到问题欢迎提 Issue。
+> 当前为 0.2.0 预览版。若缺少 `upstream/WhiteBr1ck_agy-powertools/lib/companion-adapter-bridge.mjs`，测试会跳过 Powertools 桥接用例。部分原生界面选择器仍需要在不同版本的 Antigravity 上验证。
 
 ## 致谢
 
@@ -115,6 +125,10 @@ npm test        # 184 个测试：框架、各模块（jsdom）、合规扫描
 - [heekkll/AgyThemeOverview](https://github.com/heekkll/AgyThemeOverview)
 - [imhanjie/agy-theme-pure](https://github.com/imhanjie/agy-theme-pure)
 - [ONEGAYI/agy-ui-toolkit](https://github.com/ONEGAYI/agy-ui-toolkit)：仅参考行为，净室重写
+- [INK-Q/agy-fast](https://github.com/INK-Q/agy-fast)
+- [daoif/tokless](https://github.com/daoif/tokless)
+- [zou172866/Antigravity-agy-dart](https://github.com/zou172866/Antigravity-agy-dart)
+- [franksde/agy-hud](https://github.com/franksde/agy-hud)
 
 本项目与 Google 无关。
 
@@ -126,22 +140,21 @@ MIT
 
 ## English
 
-**Agy Enhancer** is a companion plugin for the Google Antigravity 2.0 desktop app. It merges the best ideas from 13 community agy enhancement projects into one plugin, with no duplicated features and no conflicts, and runs side by side with [Agy Powertools](https://github.com/WhiteBr1ck/agy-powertools).
+**Agy Enhancer 0.2.0** is a companion plugin for Google Antigravity desktop. It works alongside [Agy Powertools](https://github.com/WhiteBr1ck/agy-powertools) and requires Node.js 22.13 or later.
 
-- **Built on Powertools.** Anything Powertools already does (UI translation, themes, context/quota rings, usage dashboards, session fork, account switching, Office preview…) is not reimplemented.
-- **16 opt-in modules:**
-  - auto-compact, cockpit guard (loop breaker and git shadow checkpoints), rewind, scroll keeper, hide on close
-  - session insights, agy CLI status line, project icons, sidebar tree and pins, prompt library, DeepSeek Harness subagent adapter
-  - model manager, Feishu/WeCom remote control, offline library, fluid motion, Clawd pixel crab, home ASCII ripple
-- **Conflict-safe by design:**
-  - one CDP injector, prefixed DOM and CSS, and zero residue when a module is disabled;
-  - no `app.asar` patching;
-  - a built-in conflict doctor suspends modules that overlap Powertools or other installed plugins.
-
-Install:
+**All 20 modules are opt-in.** They cover conversation tools, coding checkpoints, navigation, model selection, UI effects, remote control, a local library, Fast batch tools, Dart context tools, Tokless skills and two mutually exclusive CLI status lines. DeepSeek Harness uses the separate Powertools adapter protocol.
 
 ```bash
-git clone https://github.com/paraldaMeta/agy-enhancer.git && cd agy-enhancer && npm run install:local
+git clone https://github.com/paraldaMeta/agy-enhancer.git
+cd agy-enhancer
+npm run install:local
 ```
 
-Restart Antigravity and open the "Agy Enhancer" side pane. Requires Node.js ≥ 22.13. Third-party code and licenses are listed in [NOTICE.md](NOTICE.md). MIT licensed; not affiliated with Google.
+Open Agy Enhancer in the side pane on the next launch. For an existing installation, `node scripts/install.mjs --no-enable` updates files while preserving the host configuration. The installer and the plugin leave the running app and Powertools launch preferences alone.
+
+- The sidecar scans for known overlaps and suspends affected modules. When all modules are off it loads no module APIs and opens no CDP connections.
+- The single `ptmod-plus` MCP server exposes `fast_batch__` and `dart_context__` tools on demand. Update saved references from 0.1. Clients that cache lists may require a reload. The host must rescan hook and skill files after changes.
+- Dart requires SQLite FTS5. If the current Node build lacks it, Enhancer checks `PTMOD_PLUS_DART_NODE` and `~/.local/bin/node` before suspending just that module.
+- CLI switches and uninstall restore a previous status line only while Enhancer owns the current command. Run `npm run uninstall:local` to keep module data.
+
+See [NOTICE.md](NOTICE.md) for third-party licenses. MIT licensed. This project is independent of Google.

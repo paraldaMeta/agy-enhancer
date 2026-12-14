@@ -61,3 +61,20 @@ test('hide-on-close intercepts beforeunload and restores electronNative.close', 
   assert.equal(env.window.electronNative.close, original);
   env.close();
 });
+
+test('hide-on-close cleanup preserves a later plugin wrapper and stops intercepting', async t => {
+  let closed = 0;
+  const env = createPageEnv({ beforeRuntime: w => { w.electronNative = { close: () => closed++ }; } });
+  t.after(() => env.close());
+  const native = env.window.electronNative;
+  env.loadModule('hide-on-close');
+  env.enable('hide-on-close');
+  const previous = native.close;
+  const later = (...args) => previous(...args);
+  native.close = later;
+  env.disable('hide-on-close');
+  assert.equal(native.close, later);
+  await native.close();
+  assert.equal(closed, 1);
+  assert.equal(env.calls.length, 0);
+});

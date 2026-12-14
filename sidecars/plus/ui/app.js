@@ -10,6 +10,14 @@ const STR = {
   modules: { 'zh-CN': '模块', 'zh-TW': '模組', en: 'Modules' },
   wave: { 'zh-CN': '第 {n} 批', 'zh-TW': '第 {n} 批', en: 'Wave {n}' },
   blocked: { 'zh-CN': '已挂起', 'zh-TW': '已掛起', en: 'Suspended' },
+  enabled: { 'zh-CN': '已启用', 'zh-TW': '已啟用', en: 'Enabled' },
+  idle: { 'zh-CN': '页面增强已休眠', 'zh-TW': '頁面增強已休眠', en: 'Page integration idle' },
+  waiting: { 'zh-CN': '等待页面连接', 'zh-TW': '等待頁面連線', en: 'Waiting for page' },
+  failed: { 'zh-CN': '启动失败', 'zh-TW': '啟動失敗', en: 'Start failed' },
+  reason_runtime: { 'zh-CN': '缺少兼容的 {v}，请指定 PTMOD_PLUS_DART_NODE 后重载', 'zh-TW': '缺少相容的 {v}，請指定 PTMOD_PLUS_DART_NODE 後重載', en: 'Requires {v}. Set PTMOD_PLUS_DART_NODE and reload.' },
+  reason_config: { 'zh-CN': '无法读取 {v}，已暂停', 'zh-TW': '無法讀取 {v}，已暫停', en: 'Paused because {v} is unreadable' },
+  reason_module: { 'zh-CN': '与模块 {v} 互斥', 'zh-TW': '與模組 {v} 互斥', en: 'Conflicts with module {v}' },
+  loadFailed: { 'zh-CN': '面板加载失败，点击标签重试', 'zh-TW': '面板載入失敗，點選標籤重試', en: 'Could not load this panel. Select the tab to retry.' },
   running: { 'zh-CN': '运行中', 'zh-TW': '執行中', en: 'Running' },
   noPort: { 'zh-CN': '未连接 Antigravity 调试端口', 'zh-TW': '未連線 Antigravity 除錯埠', en: 'Antigravity debug port not connected' },
   windows: { 'zh-CN': '已连接 {n} 个窗口', 'zh-TW': '已連線 {n} 個視窗', en: '{n} window(s) attached' },
@@ -64,7 +72,7 @@ window.PlusPanels = {
 
 function optionInput(mod, key, spec) {
   const value = mod.values[key];
-  const save = v => api(`/api/modules/${mod.id}`, { options: { [key]: v } }).then(refresh);
+  const save = v => api(`/api/modules/${mod.id}`, { options: { [key]: v } }).then(refresh).catch(showError);
   if (spec.type === 'boolean') {
     return el('label', { class: 'switch' }, [el('input', { type: 'checkbox', checked: value ? true : null, on: { change: e => save(e.target.checked) } }), el('span')]);
   }
@@ -83,18 +91,20 @@ function optionInput(mod, key, spec) {
 
 function moduleCard(mod) {
   const toggle = el('label', { class: 'switch' }, [
-    el('input', { type: 'checkbox', checked: mod.enabled ? true : null, on: { change: e => api(`/api/modules/${mod.id}`, { enabled: e.target.checked }).then(refresh) } }),
+    el('input', { type: 'checkbox', checked: mod.enabled ? true : null, on: { change: e => api(`/api/modules/${mod.id}`, { enabled: e.target.checked }).then(refresh).catch(showError) } }),
     el('span')
   ]);
   const tags = [el('span', { class: 'tag', text: t('wave', { n: mod.wave }) })];
   if (mod.blocked) tags.push(el('span', { class: 'tag blocked', text: t('blocked') }));
-  else if (mod.effective) tags.push(el('span', { class: 'tag on', text: t('running') }));
+  else if (mod.error) tags.push(el('span', { class: 'tag blocked', text: t('failed') }));
+  else if (mod.effective) tags.push(el('span', { class: 'tag on', text: t(mod.status || 'enabled') }));
   const card = el('div', { class: 'card' }, [
     el('h3', {}, [el('span', { class: 'grow', text: t(mod.name) }), ...tags, toggle]),
     el('p', { class: 'muted', text: t(mod.summary) })
   ]);
+  if (mod.error) card.append(el('p', { text: mod.error }));
   if (mod.blocked) {
-    for (const r of mod.blocked) card.append(el('p', { class: 'muted', text: '⚠ ' + t(`reason_${r.code}`, { v: r.plugin || r.key || r.platform || '' }) }));
+    for (const r of mod.blocked) card.append(el('p', { class: 'muted', text: '⚠ ' + t(`reason_${r.code}`, { v: r.plugin || r.module || r.key || r.platform || '' }) }));
   }
   const optKeys = Object.keys(mod.options);
   if (mod.enabled && optKeys.length) {
@@ -127,9 +137,16 @@ function renderContent() {
   const render = panels.get(tab);
   if (!render) {
     if (!loadedPanels.has(tab)) {
-      loadedPanels.add(tab);
+      const id = tab;
+      loadedPanels.add(id);
       const s = document.createElement('script');
       s.src = `/m/${tab}/panel.js`;
+      s.onerror = s.onload = () => {
+        if (panels.has(id)) return;
+        loadedPanels.delete(id);
+        s.remove();
+        if (tab === id) main.textContent = t('loadFailed');
+      };
       document.body.append(s);
     }
     return;
@@ -142,13 +159,16 @@ function renderContent() {
 function renderHeader() {
   document.getElementById('doctor').textContent = t('doctor');
   const cdp = state.cdp;
-  const status = !cdp ? '' : !cdp.owner ? t('passive') : !cdp.port ? t('noPort') : t('windows', { n: cdp.windows.length });
+  const status = !cdp ? '' : cdp.idle ? t('idle') : !cdp.owner ? t('passive') : t('windows', { n: cdp.windows.length });
   const pt = state.diagnosis.powertools;
   document.getElementById('status').textContent = [pt.installed ? `Powertools ${pt.version}` : 'Powertools ✕', status].filter(Boolean).join(' · ');
   const box = document.getElementById('findings');
   box.replaceChildren(...state.diagnosis.findings.map(f => el('div', { class: `finding ${f.level}`, text: f.message })));
 }
 
+function showError(err) {
+  document.getElementById('findings').textContent = String(err.message || err);
+}
 async function refresh() {
   state = await api('/api/state');
   if (tab !== 'modules' && !state.modules.some(m => m.id === tab && m.effective)) tab = 'modules';
@@ -157,6 +177,6 @@ async function refresh() {
   renderContent();
 }
 
-document.getElementById('doctor').addEventListener('click', () => api('/api/doctor', {}).then(refresh));
+document.getElementById('doctor').addEventListener('click', () => api('/api/doctor', {}).then(refresh).catch(showError));
 refresh().catch(err => { document.getElementById('content').textContent = String(err); });
 setInterval(() => { if (tab === 'modules') refresh().catch(() => {}); }, 15000);

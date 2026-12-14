@@ -83,6 +83,7 @@ export default async function handle(ctx, { now = Date.now(), execFn } = {}) {
         }, {
           dataDir,
           execFn,
+          deadline: ctx.deadline,
           now,
           includeUntracked: options.checkpointUntracked !== false,
           maxCheckpoints: options.maxCheckpoints

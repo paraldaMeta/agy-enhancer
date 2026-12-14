@@ -44,7 +44,9 @@ test('supervisor injects enabled page modules, routes rpc and cleans up', async 
 
     enabled = false;
     await sup.refresh();
-    assert.equal(page.window.__ptmodPlus.mounted().length, 0);
+    assert.equal(page.window.__ptmodPlus, undefined);
+    assert.equal(sup.status().idle, true);
+    assert.equal(sup.status().windows.length, 0);
   } finally {
     await sup.stop();
   }
@@ -63,4 +65,29 @@ test('second supervisor stays passive while the first holds the lock', async () 
   writeFileSync(lock, String(process.pid));
   releaseLock(lock);
   assert.equal(acquireLock(lock), true);
+});
+
+test('two separate sidecars race a stale lock and hand over to the waiting process', async t => {
+  const { fork } = await import('node:child_process');
+  const { once } = await import('node:events');
+  const { fixture, put } = await import('./helpers/installation.mjs');
+  const f = fixture(t);
+  const lock = join(f.home, 'cdp.lock');
+  put(lock, 'stale');
+  const peers = [0, 1].map(() => fork(new URL('./helpers/lock-peer.mjs', import.meta.url), [lock], {
+    env: f.env, execArgv: [], stdio: ['ignore', 'ignore', 'inherit', 'ipc']
+  }));
+  t.after(() => { for (const p of peers) if (p.connected) p.send('stop'); });
+  const receive = async p => (await once(p, 'message', { signal: AbortSignal.timeout(5000) }))[0];
+  const attempt = async p => { const result = receive(p); p.send('try'); return result; };
+  const stop = async p => { const exit = once(p, 'exit'); p.send('stop'); assert.equal((await exit)[0], 0); };
+  assert.deepEqual(await Promise.all(peers.map(receive)), ['ready', 'ready']);
+  const results = await Promise.all(peers.map(attempt));
+  assert.equal(results.filter(Boolean).length, 1);
+  const winner = peers[results.indexOf(true)];
+  const waiting = peers[results.indexOf(false)];
+  assert.equal(await attempt(waiting), false);
+  await stop(winner);
+  assert.equal(await attempt(waiting), true);
+  await stop(waiting);
 });

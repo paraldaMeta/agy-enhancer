@@ -148,7 +148,7 @@ globalThis.__ptmodPlus.define('project-icons', ctx => {
   }
 
   const visual = (value, size) => value.kind === 'emoji' ? document.createTextNode(value.emoji) : svg(value.icon, size);
-  const foreign = node => !!node?.closest?.('[data-agy-powertools-root],[data-ptmod-plus]');
+  const foreign = node => !!node?.closest?.(ctx.foreignSelector + ',[data-ptmod-plus]');
 
   // Never fall back to a display label: two projects may share one.
   function projectFrom(element) {
