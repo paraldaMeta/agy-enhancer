@@ -1,0 +1,12 @@
+{
+  "id": "tokless-skills",
+  "wave": 2,
+  "name": { "zh-CN": "Tokless 省流技能", "zh-TW": "Tokless 省流技能", "en": "Tokless token skills" },
+  "summary": {
+    "zh-CN": "附带 daoif/tokless 的技能包：代码骨架提取与本地账单审计指引，引导智能体少盲读大文件。不含 PreToolUse 硬拦截（保持无侵入）。",
+    "zh-TW": "附帶 daoif/tokless 技能包：程式骨架提取與本地帳單稽核指引。",
+    "en": "Bundles daoif/tokless agent skills (code skeleton + token audit). Guidance only — no PreToolUse guard hooks."
+  },
+  "source": [{ "repo": "https://github.com/daoif/tokless", "license": "MIT", "files": ["skills/", "rules/"] }],
+  "surfaces": { "panel": "panel.js" }
+}

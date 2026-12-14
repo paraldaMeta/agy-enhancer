@@ -5,7 +5,7 @@ import test from 'node:test';
 import { pluginRoot } from '../lib/paths.mjs';
 
 const root = pluginRoot();
-const SKIP = new Set(['node_modules', 'upstream', '.git', 'tests', 'docs']);
+const SKIP = new Set(['node_modules', 'upstream', 'vendors', '.git', 'tests', 'docs']);
 
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {

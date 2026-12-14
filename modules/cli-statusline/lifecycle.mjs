@@ -79,7 +79,7 @@ export function flagsFor(options = {}) {
  * @param {string} o.script     absolute path of statusline.mjs
  * @param {() => string} o.resolveNode  absolute node executable
  */
-export function createLifecycle({ home, dataDir, script, resolveNode, platform = process.platform }) {
+export function createLifecycle({ home, dataDir, script, resolveNode, platform = process.platform, name = NAME, flagsFor: flagFn = flagsFor }) {
   const { base, settings } = cliPaths(home);
   const backupFile = join(dataDir, BACKUP);
   let queue = Promise.resolve();
@@ -92,7 +92,7 @@ export function createLifecycle({ home, dataDir, script, resolveNode, platform =
   const readBackup = () => {
     try {
       const v = JSON.parse(readFileSync(backupFile, 'utf8'));
-      return v?.name === NAME && v.schema === SCHEMA ? v : null;
+      return v?.name === name && v.schema === SCHEMA ? v : null;
     } catch { return null; }
   };
 
@@ -109,7 +109,7 @@ export function createLifecycle({ home, dataDir, script, resolveNode, platform =
     return { type: typeof current.type === 'string' ? current.type : null, command: typeof current.command === 'string' ? current.command.slice(0, 300) : null, enabled: current.enabled !== false };
   };
 
-  const commandFor = (options, node) => buildCommand(node || resolveNode(), script, flagsFor(options), platform);
+  const commandFor = (options, node) => buildCommand(node || resolveNode(), script, flagFn(options), platform);
 
   function status(options = {}) {
     let current;
@@ -144,8 +144,8 @@ export function createLifecycle({ home, dataDir, script, resolveNode, platform =
     if (!owned && present && force !== true) {
       throw fail('Another statusLine is configured; pass force to replace it (it will be backed up)', 409, { code: 'foreign', foreign: describe(current) });
     }
-    if (!owned) state = { name: NAME, schema: SCHEMA, previousPresent: Object.hasOwn(config, 'statusLine'), previous: current ?? null, commands: [] };
-    else if (!state) state = { name: NAME, schema: SCHEMA, previousPresent: false, previous: null, commands: [] };
+    if (!owned) state = { name, schema: SCHEMA, previousPresent: Object.hasOwn(config, 'statusLine'), previous: current ?? null, commands: [] };
+    else if (!state) state = { name, schema: SCHEMA, previousPresent: false, previous: null, commands: [] };
     state.commands = [...new Set([...(owned ? [current.command] : []), ...state.commands, command])].slice(-8);
     state.command = command;
     if (chosenNode) state.node = chosenNode;

@@ -12,6 +12,10 @@ Agy Enhancer contains code adapted from the projects below. Each is used under i
 | [lyufeng000/Antigravity-Mods](https://github.com/lyufeng000/Antigravity-Mods) | MIT | Copyright (c) 2026 lyufeng000 | `modules/model-manager` (periodic-table view and price table; no `app.asar` patching) |
 | [heekkll/AgyThemeOverview](https://github.com/heekkll/AgyThemeOverview) | MIT | Copyright (c) 2026 imhanjie | `modules/sidebar-tree` |
 | [imhanjie/agy-theme-pure](https://github.com/imhanjie/agy-theme-pure) | MIT | Copyright (c) 2026 imhanjie | `modules/prompt-library` |
+| [INK-Q/agy-fast](https://github.com/INK-Q/agy-fast) | MIT | Copyright inkwhite / INK-Q contributors | `vendors/agy-fast/dist`, `modules/fast-batch`, `scripts/fast-mcp.mjs`, `scripts/fast-session-start.mjs` |
+| [daoif/tokless](https://github.com/daoif/tokless) | MIT | See upstream LICENSE | `skills/tokless/`, `modules/tokless-skills` |
+| [zou172866/Antigravity-agy-dart](https://github.com/zou172866/Antigravity-agy-dart) | MIT | See upstream LICENSE | `vendors/agy-dart/context`, `modules/dart-context`, `scripts/dart-context-mcp.mjs` |
+| [franksde/agy-hud](https://github.com/franksde/agy-hud) | MIT | See upstream LICENSE | `vendors/agy-hud/dist`, `modules/cli-hud` |
 
 agy-claude-style itself credits [Nwflower/dsh-claude-style](https://github.com/Nwflower/dsh-claude-style) (MIT) for the Clawd pixel-crab sprite sheets used in `modules/clawd-pet`. Its other credits ([Microqian2th/dsh-codex-effort-slider](https://github.com/Microqian2th/dsh-codex-effort-slider), [mobius/dsh-performance-slider](https://github.com/mobius/dsh-performance-slider)) cover effort sliders that are not ported here.
 

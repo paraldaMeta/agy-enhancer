@@ -3,7 +3,7 @@ import { join, relative } from 'node:path';
 import { readJson, writeJsonAtomic } from '../lib/atomic-fs.mjs';
 import { hostConfigFile, PLUGIN_ID, pluginRoot, pluginsDir } from '../lib/paths.mjs';
 
-const SHIP = ['plugin.json', 'package.json', 'hooks.json', 'mcp_config.json', 'subagent-adapter.json', 'LICENSE', 'NOTICE.md', 'lib', 'page', 'scripts', 'sidecars', 'modules', 'skills', 'adapters'];
+const SHIP = ['plugin.json', 'package.json', 'hooks.json', 'mcp_config.json', 'subagent-adapter.json', 'LICENSE', 'NOTICE.md', 'lib', 'page', 'scripts', 'sidecars', 'modules', 'skills', 'adapters', 'vendors'];
 const SKIP_FILE = /\.test\.mjs$|(^|\/)fixtures\//;
 
 export function install({ root = pluginRoot(), home, enable = true } = {}) {

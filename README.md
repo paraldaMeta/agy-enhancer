@@ -34,6 +34,10 @@ Agy Enhancer 的做法是：
 
 | 模块 | 作用 |
 | --- | --- |
+| 批量工具 (agy-fast) | 内置 [agy-fast](https://github.com/INK-Q/agy-fast) MCP（批量搜索、原子多文件编辑、符号切片、并发检查）+ 会话启动快照 |
+| Tokless 省流技能 | 附带 [tokless](https://github.com/daoif/tokless) 智能体技能（骨架提取 / 账单审计指引，无硬拦截 Hook） |
+| 上下文守护 (agy-dart) | 内置 [agy-dart](https://github.com/zou172866/Antigravity-agy-dart) 的 **context** MCP（索引与输出过滤）；不含 agy-dart 全套 Hook / 侧栏 |
+| CLI HUD (agy-hud) | 可选把 [agy-hud](https://github.com/franksde/agy-hud) 装进 `agy` CLI 状态栏（与下方「agy CLI 状态栏」二选一） |
 | 会话洞察 | 逐次请求日志（模型、Token、首字延迟、耗时、速度）、会话审计（改过的文件、跑过的命令、可跳转步骤）、跨会话统计（时段热力图、7 日趋势）；附带只读 MCP 工具 |
 | agy CLI 状态栏 | 一键给终端版 `agy` 装上状态栏，自动备份原配置，卸载即还原 |
 | 项目图标 | 给侧栏项目设置图标、emoji 和颜色 |

@@ -1,0 +1,13 @@
+{
+  "id": "cli-hud",
+  "wave": 2,
+  "name": { "zh-CN": "CLI HUD (agy-hud)", "zh-TW": "CLI HUD (agy-hud)", "en": "CLI HUD (agy-hud)" },
+  "summary": {
+    "zh-CN": "把 franksde/agy-hud 装进 agy CLI 状态栏：模型、额度条、上下文条与可选 Token 行。与「agy CLI 状态栏」模块二选一。",
+    "zh-TW": "將 agy-hud 裝入 agy CLI 狀態列。與「agy CLI 狀態欄」二選一。",
+    "en": "Install franksde/agy-hud as the agy CLI status line (model, quota bars, optional token line). Pick either this or the simpler cli-statusline module."
+  },
+  "source": [{ "repo": "https://github.com/franksde/agy-hud", "license": "MIT", "files": ["dist/agy-hud.js"] }],
+  "surfaces": { "api": "api.mjs", "panel": "panel.js" },
+  "conflictsWith": ["agy-hud", "cli-statusline"]
+}

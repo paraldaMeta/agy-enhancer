@@ -1,0 +1,13 @@
+{
+  "id": "fast-batch",
+  "wave": 2,
+  "name": { "zh-CN": "批量工具 (agy-fast)", "zh-TW": "批次工具 (agy-fast)", "en": "Batch tools (agy-fast)" },
+  "summary": {
+    "zh-CN": "内置 INK-Q/agy-fast 的 MCP：批量搜索、原子多文件编辑、符号切片、并发检查与会话启动快照。启用前请关闭独立安装的 agy-fast / agy-dart 以免 MCP 重复。",
+    "zh-TW": "內建 INK-Q/agy-fast 的 MCP：批次搜尋、原子多檔編輯、符號切片、並發檢查與工作階段啟動快照。啟用前請關閉獨立安裝的 agy-fast / agy-dart。",
+    "en": "Ships INK-Q/agy-fast MCP tools (batch search, atomic edits, read slices, run checks) plus a SessionStart workspace snapshot. Disable standalone agy-fast or agy-dart to avoid duplicate MCP servers."
+  },
+  "source": [{ "repo": "https://github.com/INK-Q/agy-fast", "license": "MIT", "files": ["dist/mcp-server.mjs", "dist/session-start.mjs"] }],
+  "surfaces": { "panel": "panel.js" },
+  "conflictsWith": ["agy-fast", "agy-dart"]
+}

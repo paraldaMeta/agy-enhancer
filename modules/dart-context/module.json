@@ -1,0 +1,13 @@
+{
+  "id": "dart-context",
+  "wave": 2,
+  "name": { "zh-CN": "上下文守护 (agy-dart context)", "zh-TW": "上下文守護 (agy-dart context)", "en": "Context guard (agy-dart)" },
+  "summary": {
+    "zh-CN": "内置 zou172866/agy-dart 的 context MCP：FTS 索引、大输出过滤、缓存监测与续聊辅助（不含 agy-dart 全套 Hook，避免与 Enhancer 其它 Hook 重复）。请关闭独立 agy-dart 插件。",
+    "zh-TW": "內建 agy-dart 的 context MCP。請關閉獨立 agy-dart 外掛。",
+    "en": "Ships zou172866/agy-dart context MCP (indexing, output filtering, cache watch). Hooks from agy-dart are not bundled to avoid doubling Enhancer hooks. Disable standalone agy-dart."
+  },
+  "source": [{ "repo": "https://github.com/zou172866/Antigravity-agy-dart", "license": "MIT", "files": ["context/", "hooks/compile-cache.mjs"] }],
+  "surfaces": { "panel": "panel.js" },
+  "conflictsWith": ["agy-dart", "agy-fast"]
+}
